@@ -4,155 +4,234 @@
 
 <body>
     <div th:fragment="contentBlock">
+        <div class="pro-form-page">
+            <a th:href="@{/plans/{id}(id=${plan.id})}" class="pro-form-breadcrumb">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Quay lại chi tiết giáo án</span>
+            </a>
 
-        <div style="max-width: 800px; margin: 0 auto;">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Chỉnh sửa thông tin Giáo án</h3>
+            <div class="pro-form-page-head">
+                <div>
+                    <h1>Chỉnh sửa thông tin Giáo án</h1>
+                    <p>Cập nhật tiêu đề, phân loại bộ môn và phân phối chương trình cho kế hoạch bài dạy.</p>
                 </div>
+                <span class="pro-req-legend"><span class="req">*</span> Thông tin bắt buộc</span>
+            </div>
 
-                <form th:action="@{/plans/{id}(id=${plan.id})}" th:object="${planForm}" method="post" data-validate
-                    novalidate>
-                    <div class="form-alert" role="alert" th:if="${#fields.hasGlobalErrors()}"
-                        th:text="${#fields.globalErrors()[0]}"></div>
-
-                    <div class="form-group" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
-                        <label class="form-label" for="title">Tiêu đề giáo án <span class="req">*</span></label>
-                        <input type="text" id="title" th:field="*{title}" class="form-control" maxlength="200" required
-                            autofocus data-msg-required="Vui lòng nhập tiêu đề giáo án."
-                            th:attr="aria-invalid=${#fields.hasErrors('title')},aria-describedby='title-error'">
-                        <p class="field-error" id="title-error" role="alert" th:if="${#fields.hasErrors('title')}"
-                            th:text="${#fields.errors('title')[0]}"></p>
+            <div class="pro-form-card">
+                <form th:action="@{/plans/{id}(id=${plan.id})}" th:object="${planForm}" method="post" data-validate novalidate>
+                    <div style="padding: 18px 28px 0;" th:if="${#fields.hasGlobalErrors()}">
+                        <div class="form-alert" role="alert" th:text="${#fields.globalErrors()[0]}"></div>
                     </div>
 
-                    <div class="form-grid">
-                        <div class="form-group" th:classappend="${#fields.hasErrors('departmentId')} ? 'has-error'">
-                            <label class="form-label" for="departmentId">Môn học <span class="req">*</span></label>
-                            <select id="departmentId" th:field="*{departmentId}" class="form-select" required
-                                data-msg-required="Vui lòng chọn môn học."
-                                th:attr="aria-invalid=${#fields.hasErrors('departmentId')},aria-describedby='departmentId-error'">
-                                <option value="">-- Chọn bộ môn --</option>
-                                <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"
-                                    th:selected="${dept.id == planForm.departmentId}"></option>
-                            </select>
-                            <p class="field-error" id="departmentId-error" role="alert"
-                                th:if="${#fields.hasErrors('departmentId')}"
-                                th:text="${#fields.errors('departmentId')[0]}"></p>
+                    <!-- Mục 1: Thông tin cơ bản -->
+                    <div class="pro-form-sec">
+                        <div class="pro-form-sec-head">
+                            <span class="pro-sec-num">1</span>
+                            <div>
+                                <h3 class="pro-sec-title">Thông tin cơ bản</h3>
+                                <p class="pro-sec-desc">Tiêu đề rõ ràng và mô tả tóm tắt giúp Ban Giám Hiệu và Tổ trưởng tra cứu chính xác.</p>
+                            </div>
                         </div>
 
-                        <div class="form-group" th:classappend="${#fields.hasErrors('grade')} ? 'has-error'">
-                            <label class="form-label" for="grade">Khối lớp <span class="req">*</span></label>
-                            <select id="grade" th:field="*{grade}" class="form-select" required
-                                data-msg-required="Vui lòng chọn khối lớp."
-                                th:attr="aria-invalid=${#fields.hasErrors('grade')},aria-describedby='grade-error'">
-                                <option value="6">Khối 6</option>
-                                <option value="7">Khối 7</option>
-                                <option value="8">Khối 8</option>
-                                <option value="9">Khối 9</option>
-                            </select>
-                            <p class="field-error" id="grade-error" role="alert" th:if="${#fields.hasErrors('grade')}"
-                                th:text="${#fields.errors('grade')[0]}"></p>
-                        </div>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="form-group" th:classappend="${#fields.hasErrors('schoolYear')} ? 'has-error'">
-                            <label class="form-label" for="schoolYear">Năm học <span class="req">*</span></label>
-                            <select id="schoolYear" th:field="*{schoolYear}" class="form-select" required
-                                data-msg-required="Vui lòng chọn năm học."
-                                th:attr="aria-invalid=${#fields.hasErrors('schoolYear')},aria-describedby='schoolYear-error'">
-                                <option th:each="yr : ${schoolYears}" th:value="${yr}" th:text="${yr}"></option>
-                            </select>
-                            <p class="field-error" id="schoolYear-error" role="alert"
-                                th:if="${#fields.hasErrors('schoolYear')}" th:text="${#fields.errors('schoolYear')[0]}">
-                            </p>
+                        <div class="form-group" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
+                            <label class="form-label" for="title">
+                                <span class="form-label-main">Tiêu đề giáo án <span class="req">*</span></span>
+                            </label>
+                            <input type="text" id="title" th:field="*{title}" class="form-control" maxlength="200"
+                                data-counter="true" required autofocus
+                                placeholder="Ví dụ: Kế hoạch bài dạy Bài 1 - Hàm số bậc nhất"
+                                data-msg-required="Vui lòng nhập tiêu đề giáo án."
+                                th:attr="aria-invalid=${#fields.hasErrors('title')},aria-describedby='title-error'">
+                            <p class="field-error" id="title-error" role="alert" th:if="${#fields.hasErrors('title')}"
+                                th:text="${#fields.errors('title')[0]}"></p>
                         </div>
 
-                        <div class="form-group" th:classappend="${#fields.hasErrors('semester')} ? 'has-error'">
-                            <label class="form-label" for="semester">Học kỳ <span class="req">*</span></label>
-                            <select id="semester" th:field="*{semester}" class="form-select" required
-                                data-msg-required="Vui lòng chọn học kỳ."
-                                th:attr="aria-invalid=${#fields.hasErrors('semester')},aria-describedby='semester-error'">
-                                <option value="1">Học kỳ 1</option>
-                                <option value="2">Học kỳ 2</option>
-                            </select>
-                            <p class="field-error" id="semester-error" role="alert"
-                                th:if="${#fields.hasErrors('semester')}" th:text="${#fields.errors('semester')[0]}"></p>
+                        <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
+                            <label class="form-label" for="description">
+                                <span class="form-label-main">Mô tả tóm tắt nội dung <span class="opt">không bắt buộc</span></span>
+                            </label>
+                            <textarea id="description" th:field="*{description}" rows="3" class="form-control"
+                                maxlength="1000"
+                                placeholder="Mục tiêu trọng tâm, phương pháp dạy học hoặc thiết bị thí nghiệm sử dụng..."
+                                th:attr="aria-invalid=${#fields.hasErrors('description')},aria-describedby='description-error'"></textarea>
+                            <p class="field-error" id="description-error" role="alert"
+                                th:if="${#fields.hasErrors('description')}" th:text="${#fields.errors('description')[0]}"></p>
                         </div>
                     </div>
 
-                    <div class="form-grid" style="margin-top: 20px;">
-                        <div class="form-group" th:classappend="${#fields.hasErrors('weekNo')} ? 'has-error'">
-                            <label class="form-label" for="weekNo">Từ tuần <span class="opt">(tuỳ chọn)</span></label>
-                            <input type="number" id="weekNo" th:field="*{weekNo}" class="form-control" min="1" max="35"
-                                placeholder="Ví dụ: 1 hoặc 3"
-                                th:attr="aria-invalid=${#fields.hasErrors('weekNo')},aria-describedby='weekNo-error'">
-                            <p class="field-error" id="weekNo-error" role="alert" th:if="${#fields.hasErrors('weekNo')}"
-                                th:text="${#fields.errors('weekNo')[0]}"></p>
+                    <!-- Mục 2: Phân loại chuyên môn -->
+                    <div class="pro-form-sec">
+                        <div class="pro-form-sec-head">
+                            <span class="pro-sec-num">2</span>
+                            <div>
+                                <h3 class="pro-sec-title">Phân loại chuyên môn</h3>
+                                <p class="pro-sec-desc">Chọn đúng bộ môn, khối lớp, năm học và học kỳ tương ứng.</p>
+                            </div>
                         </div>
 
-                        <div class="form-group" th:classappend="${#fields.hasErrors('endWeekNo')} ? 'has-error'">
-                            <label class="form-label" for="endWeekNo">Đến tuần <span class="opt">(để trống nếu 1 tuần)</span></label>
-                            <input type="number" id="endWeekNo" th:field="*{endWeekNo}" class="form-control" min="1" max="35"
-                                placeholder="Ví dụ: 5 (để trống nếu 1 tuần)"
-                                th:attr="aria-invalid=${#fields.hasErrors('endWeekNo')},aria-describedby='endWeekNo-error'">
-                            <p class="field-error" id="endWeekNo-error" role="alert" th:if="${#fields.hasErrors('endWeekNo')}"
-                                th:text="${#fields.errors('endWeekNo')[0]}"></p>
+                        <div class="form-grid">
+                            <div class="form-group" th:classappend="${#fields.hasErrors('departmentId')} ? 'has-error'">
+                                <label class="form-label" for="departmentId">
+                                    <span class="form-label-main">Môn học <span class="req">*</span></span>
+                                </label>
+                                <select id="departmentId" th:field="*{departmentId}" class="form-select" required
+                                    data-msg-required="Vui lòng chọn môn học."
+                                    th:attr="aria-invalid=${#fields.hasErrors('departmentId')},aria-describedby='departmentId-error'">
+                                    <option value="">-- Chọn bộ môn --</option>
+                                    <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"
+                                        th:selected="${dept.id == planForm.departmentId}"></option>
+                                </select>
+                                <p class="field-error" id="departmentId-error" role="alert"
+                                    th:if="${#fields.hasErrors('departmentId')}"
+                                    th:text="${#fields.errors('departmentId')[0]}"></p>
+                            </div>
+
+                            <div class="form-group" th:classappend="${#fields.hasErrors('grade')} ? 'has-error'">
+                                <label class="form-label" for="grade">
+                                    <span class="form-label-main">Khối lớp <span class="req">*</span></span>
+                                </label>
+                                <select id="grade" th:field="*{grade}" class="form-select" required
+                                    data-msg-required="Vui lòng chọn khối lớp."
+                                    th:attr="aria-invalid=${#fields.hasErrors('grade')},aria-describedby='grade-error'">
+                                    <option value="6">Khối 6</option>
+                                    <option value="7">Khối 7</option>
+                                    <option value="8">Khối 8</option>
+                                    <option value="9">Khối 9</option>
+                                </select>
+                                <p class="field-error" id="grade-error" role="alert" th:if="${#fields.hasErrors('grade')}"
+                                    th:text="${#fields.errors('grade')[0]}"></p>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('schoolYear')} ? 'has-error'">
+                                <label class="form-label" for="schoolYear">
+                                    <span class="form-label-main">Năm học <span class="req">*</span></span>
+                                </label>
+                                <select id="schoolYear" th:field="*{schoolYear}" class="form-select" required
+                                    data-msg-required="Vui lòng chọn năm học."
+                                    th:attr="aria-invalid=${#fields.hasErrors('schoolYear')},aria-describedby='schoolYear-error'">
+                                    <option th:each="yr : ${schoolYears}" th:value="${yr}" th:text="${yr}"></option>
+                                </select>
+                                <p class="field-error" id="schoolYear-error" role="alert"
+                                    th:if="${#fields.hasErrors('schoolYear')}" th:text="${#fields.errors('schoolYear')[0]}"></p>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('semester')} ? 'has-error'">
+                                <label class="form-label" for="semester">
+                                    <span class="form-label-main">Học kỳ <span class="req">*</span></span>
+                                </label>
+                                <select id="semester" th:field="*{semester}" class="form-select" required
+                                    data-msg-required="Vui lòng chọn học kỳ."
+                                    th:attr="aria-invalid=${#fields.hasErrors('semester')},aria-describedby='semester-error'">
+                                    <option value="1">Học kỳ 1</option>
+                                    <option value="2">Học kỳ 2</option>
+                                </select>
+                                <p class="field-error" id="semester-error" role="alert"
+                                    th:if="${#fields.hasErrors('semester')}" th:text="${#fields.errors('semester')[0]}"></p>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="form-grid" style="margin-top: 20px;">
-                        <div class="form-group" th:classappend="${#fields.hasErrors('startPeriod')} ? 'has-error'">
-                            <label class="form-label" for="startPeriod">Từ tiết <span class="opt"></span></label>
-                            <input type="number" id="startPeriod" th:field="*{startPeriod}" class="form-control" min="1"
-                                max="200" placeholder="Ví dụ: 1 hoặc 5"
-                                th:attr="aria-invalid=${#fields.hasErrors('startPeriod')},aria-describedby='startPeriod-error'">
-                            <p class="field-error" id="startPeriod-error" role="alert"
-                                th:if="${#fields.hasErrors('startPeriod')}"
-                                th:text="${#fields.errors('startPeriod')[0]}"></p>
+                    <!-- Mục 3: Phân phối chương trình -->
+                    <div class="pro-form-sec">
+                        <div class="pro-form-sec-head">
+                            <span class="pro-sec-num">3</span>
+                            <div>
+                                <h3 class="pro-sec-title">Phân phối chương trình (Tuần &amp; Tiết dạy)</h3>
+                                <p class="pro-sec-desc">Để trống ô "Đến tuần" hoặc "Đến tiết" nếu bài dạy chỉ diễn ra trong 1 tuần / 1 tiết.</p>
+                            </div>
                         </div>
 
-                        <div class="form-group" th:classappend="${#fields.hasErrors('endPeriod')} ? 'has-error'">
-                            <label class="form-label" for="endPeriod">Đến tiết <span class="opt">(để trống nếu giáo án 1
-                                    tiết)</span></label>
-                            <input type="number" id="endPeriod" th:field="*{endPeriod}" class="form-control" min="1"
-                                max="200" placeholder="Ví dụ: 3 hoặc 10 (để trống nếu 1 tiết)"
-                                th:attr="aria-invalid=${#fields.hasErrors('endPeriod')},aria-describedby='endPeriod-error'">
-                            <p class="field-error" id="endPeriod-error" role="alert"
-                                th:if="${#fields.hasErrors('endPeriod')}" th:text="${#fields.errors('endPeriod')[0]}">
-                            </p>
+                        <div class="form-grid">
+                            <div class="form-group" th:classappend="${#fields.hasErrors('weekNo')} ? 'has-error'">
+                                <label class="form-label" for="weekNo">
+                                    <span class="form-label-main">Từ tuần <span class="opt">tuỳ chọn</span></span>
+                                </label>
+                                <input type="number" id="weekNo" th:field="*{weekNo}" class="form-control" min="1" max="35"
+                                    placeholder="Ví dụ: 1 hoặc 3"
+                                    data-msg-min="Tuần học phải từ 1 đến 35."
+                                    data-msg-max="Tuần học tối đa là 35."
+                                    th:attr="aria-invalid=${#fields.hasErrors('weekNo')},aria-describedby='weekNo-error'">
+                                <p class="field-error" id="weekNo-error" role="alert" th:if="${#fields.hasErrors('weekNo')}"
+                                    th:text="${#fields.errors('weekNo')[0]}"></p>
+                            </div>
+
+                            <div class="form-group" th:classappend="${#fields.hasErrors('endWeekNo')} ? 'has-error'">
+                                <label class="form-label" for="endWeekNo">
+                                    <span class="form-label-main">Đến tuần <span class="opt">1 tuần thì để trống</span></span>
+                                </label>
+                                <input type="number" id="endWeekNo" th:field="*{endWeekNo}" class="form-control" min="1" max="35"
+                                    placeholder="Ví dụ: 5"
+                                    data-gte="weekNo"
+                                    data-msg-min="Tuần học phải từ 1 đến 35."
+                                    data-msg-max="Tuần học tối đa là 35."
+                                    data-msg-gte="Tuần kết thúc phải lớn hơn hoặc bằng tuần bắt đầu."
+                                    th:attr="aria-invalid=${#fields.hasErrors('endWeekNo')},aria-describedby='endWeekNo-error'">
+                                <p class="field-error" id="endWeekNo-error" role="alert" th:if="${#fields.hasErrors('endWeekNo')}"
+                                    th:text="${#fields.errors('endWeekNo')[0]}"></p>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('startPeriod')} ? 'has-error'">
+                                <label class="form-label" for="startPeriod">
+                                    <span class="form-label-main">Từ tiết <span class="opt">tuỳ chọn</span></span>
+                                </label>
+                                <input type="number" id="startPeriod" th:field="*{startPeriod}" class="form-control" min="1" max="200"
+                                    placeholder="Ví dụ: 1 hoặc 5"
+                                    data-msg-min="Số tiết phải từ 1 đến 200."
+                                    data-msg-max="Số tiết tối đa là 200."
+                                    th:attr="aria-invalid=${#fields.hasErrors('startPeriod')},aria-describedby='startPeriod-error'">
+                                <p class="field-error" id="startPeriod-error" role="alert"
+                                    th:if="${#fields.hasErrors('startPeriod')}"
+                                    th:text="${#fields.errors('startPeriod')[0]}"></p>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('endPeriod')} ? 'has-error'">
+                                <label class="form-label" for="endPeriod">
+                                    <span class="form-label-main">Đến tiết <span class="opt">1 tiết thì để trống</span></span>
+                                </label>
+                                <input type="number" id="endPeriod" th:field="*{endPeriod}" class="form-control" min="1" max="200"
+                                    placeholder="Ví dụ: 3 hoặc 10"
+                                    data-gte="startPeriod"
+                                    data-msg-min="Số tiết phải từ 1 đến 200."
+                                    data-msg-max="Số tiết tối đa là 200."
+                                    data-msg-gte="Tiết kết thúc phải lớn hơn hoặc bằng tiết bắt đầu."
+                                    th:attr="aria-invalid=${#fields.hasErrors('endPeriod')},aria-describedby='endPeriod-error'">
+                                <p class="field-error" id="endPeriod-error" role="alert"
+                                    th:if="${#fields.hasErrors('endPeriod')}" th:text="${#fields.errors('endPeriod')[0]}"></p>
+                            </div>
+                        </div>
+
+                        <div id="periodHelperBoxEdit"
+                            style="margin-top: 16px; padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.5; display: none; align-items: center; gap: 10px; border: 1px solid transparent; transition: all 0.2s ease;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" style="flex-shrink: 0;">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <span id="periodHelperTextEdit">💡 Nhập số tiết theo phân phối chương trình môn học.</span>
                         </div>
                     </div>
 
-                    <div id="periodHelperBoxEdit"
-                        style="margin-top: 16px; margin-bottom: 20px; padding: 12px 16px; border-radius: 8px; font-size: 13.5px; line-height: 1.5; display: none; align-items: center; gap: 10px; border: 1px solid transparent; transition: all 0.2s ease;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" style="flex-shrink: 0;">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="16" x2="12" y2="12"></line>
-                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                        </svg>
-                        <span id="periodHelperTextEdit">💡 Nhập số tiết theo phân phối chương trình môn học.</span>
-                    </div>
-
-                    <div class="form-group" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
-                        <label class="form-label" for="description">Mô tả tóm tắt nội dung</label>
-                        <textarea id="description" th:field="*{description}" rows="3" class="form-control"
-                            maxlength="1000"
-                            th:attr="aria-invalid=${#fields.hasErrors('description')},aria-describedby='description-error'"></textarea>
-                        <p class="field-error" id="description-error" role="alert"
-                            th:if="${#fields.hasErrors('description')}" th:text="${#fields.errors('description')[0]}">
-                        </p>
-                    </div>
-
-                    <div class="form-actions">
-                        <a th:href="@{/plans/{id}(id=${plan.id})}" class="btn btn-secondary">Huỷ</a>
-                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    <div class="pro-form-footer">
+                        <span style="font-size: 12.5px; color: #64748b;">Thay đổi sẽ được lưu ngay cho giáo án hiện tại.</span>
+                        <div class="pro-form-footer-right">
+                            <a th:href="@{/plans/{id}(id=${plan.id})}" class="btn btn-outline">Huỷ bỏ</a>
+                            <button type="submit" class="btn btn-primary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Lưu thay đổi</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
-
     </div>
 </body>
 

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Reusable AI Semantic Search Panel Fragment -->
+<div th:fragment="semanticSearchPanel(defaultScope, allowScopeSwitch, autoOpenParam)" class="ais-wrap" id="aiSemanticPanel"
+     th:attr="data-default-scope=${defaultScope}, data-auto-open=${autoOpenParam}">
+    <style>
+        .ais-wrap { background: linear-gradient(135deg, #ffffff 0%, #f6f8ff 52%, #f7f4ff 100%); border: 1px solid rgba(99,102,241,0.26); border-radius: 16px; padding: 18px 22px; margin-bottom: 18px; box-shadow: var(--card-shadow, 0 2px 10px rgba(15,23,42,0.04)); position: relative; overflow: hidden; }
+        .ais-wrap::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #f59e0b, #4f46e5, #7c3aed); }
+        .ais-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .ais-title { font-size: 15px; font-weight: 800; color: #0b1b3a; display: flex; align-items: center; gap: 8px; margin: 0; letter-spacing: -0.015em; }
+        .ais-sub { font-size: 12.5px; color: #5b6985; margin: 3px 0 0; }
+        .ais-toggle { background: #ffffff; border: 1px solid rgba(99,102,241,0.32); color: #4338ca; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; font-family: inherit; }
+        .ais-toggle:hover { background: #eef2ff; border-color: #6366f1; }
+        .ais-body { margin-top: 14px; }
+        .ais-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+        .ais-input-box { flex: 1 1 320px; position: relative; }
+        .ais-input { width: 100%; padding: 10px 14px; border: 1.5px solid rgba(99,102,241,0.35); border-radius: 10px; font-size: 13.5px; background: var(--surface); color: var(--dark); outline: none; box-sizing: border-box; }
+        .ais-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+        .ais-select { padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; background: var(--surface); color: var(--dark); }
+        .ais-btn { border: none; border-radius: 10px; padding: 10px 18px; background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .ais-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .ais-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+        .ais-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 11.8px; color: var(--text-body); cursor: pointer; transition: all 0.15s; }
+        .ais-chip:hover { border-color: #4f46e5; color: #4338ca; background: #eef2ff; }
+        .ais-results { margin-top: 14px; display: none; }
+        .ais-answer { background: var(--surface); border-left: 4px solid #4f46e5; border-radius: 8px; padding: 11px 14px; font-size: 13px; color: var(--dark); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .ais-notice { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 10px; }
+        .ais-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+        .ais-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px; display: flex; flex-direction: column; gap: 7px; transition: border-color 0.15s, box-shadow 0.15s; }
+        .ais-card:hover { border-color: #6366f1; box-shadow: 0 6px 16px rgba(79,70,229,0.08); }
+        .ais-score { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #15803d; white-space: nowrap; }
+        .ais-score.mid { background: #dbeafe; color: #1d4ed8; }
+        .ais-hl { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: #eef2ff; color: #4338ca; }
+        .ais-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: aisSpin 0.7s linear infinite; }
+        @keyframes aisSpin { to { transform: rotate(360deg); } }
+    </style>
+
+    <div class="ais-head">
+        <div>
+            <h3 class="ais-title">
+                <span>✨ AI Tìm kiếm Ngữ nghĩa trong kho Giáo án mẫu / Yêu thích (⭐)</span>
+            </h3>
+            <p class="ais-sub">Hỏi bằng ngôn ngữ tự nhiên — AI đọc cả tiêu đề lẫn nội dung tệp giáo án DOCX/PDF để tìm đúng bài dạy bạn cần.</p>
+        </div>
+        <button type="button" class="ais-toggle" id="aisToggleBtn">
+            <span id="aisToggleText">Thu gọn</span>
+        </button>
+    </div>
+
+    <div class="ais-body" id="aisBody">
+        <div class="ais-row">
+            <div class="ais-input-box">
+                <input type="text" id="aisQueryInput" class="ais-input"
+                       placeholder="VD: Tìm các giáo án KHTN lớp 8 có thí nghiệm thực hành hoặc tích hợp STEM..."
+                       autocomplete="off">
+            </div>
+
+            <select id="aisScopeSelect" class="ais-select" th:if="${allowScopeSwitch}">
+                <option value="FAVORITES" th:selected="${defaultScope == 'FAVORITES'}">⭐ Kho giáo án mẫu / Yêu thích</option>
+                <option value="ALL" th:selected="${defaultScope == 'ALL'}">📚 Toàn bộ giáo án được xem</option>
+            </select>
+            <input type="hidden" id="aisScopeHidden" th:unless="${allowScopeSwitch}" th:value="${defaultScope}">
+
+            <select id="aisGradeSelect" class="ais-select" aria-label="Lọc theo khối">
+                <option value="">Tất cả khối</option>
+                <option value="6">Khối 6</option>
+                <option value="7">Khối 7</option>
+                <option value="8">Khối 8</option>
+                <option value="9">Khối 9</option>
+            </select>
+
+            <button type="button" id="aisSearchBtn" class="ais-btn">
+                <span id="aisBtnLabel">✨ Tìm bằng AI</span>
+            </button>
+        </div>
+
+        <div class="ais-chips">
+            <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Gợi ý hỏi nhanh:</span>
+            <button type="button" class="ais-chip" data-q="Tìm các giáo án KHTN lớp 8 có thí nghiệm thực hành hoặc tích hợp STEM">🔬 KHTN lớp 8 thí nghiệm / STEM</button>
+            <button type="button" class="ais-chip" data-q="Giáo án Toán học phát triển năng lực giải quyết vấn đề và ứng dụng thực tiễn">📐 Toán ứng dụng thực tiễn</button>
+            <button type="button" class="ais-chip" data-q="Bài dạy có hoạt động khởi động bằng trò chơi tương tác hoặc dạy học dự án">🎮 Trò chơi khởi động / Dự án</button>
+            <button type="button" class="ais-chip" data-q="Giáo án Ngữ văn hoặc Lịch sử Địa lý có phiếu học tập thảo luận nhóm">📖 Thảo luận nhóm / Phiếu học tập</button>
+        </div>
+
+        <div class="ais-results" id="aisResultsBox">
+            <div class="ais-notice" id="aisNotice" style="display:none;"></div>
+            <div class="ais-answer">
+                <div id="aisAnswerText"></div>
+                <button type="button" id="aisClearResults" style="background:none; border:none; color:var(--text-muted); font-size:12px; cursor:pointer; font-weight:600;">✕ Đóng kết quả AI</button>
+            </div>
+            <div class="ais-list" id="aisResultsList"></div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        (function () {
+            var panel = document.getElementById('aiSemanticPanel');
+            if (!panel || panel.dataset.inited === '1') return;
+            panel.dataset.inited = '1';
+
+            var apiUrl = /*[[@{/api/ai/semantic-search}]]*/ '/portal/api/ai/semantic-search';
+            var planBaseUrl = /*[[@{/plans/}]]*/ '/portal/plans/';
+
+            var body = document.getElementById('aisBody');
+            var toggleBtn = document.getElementById('aisToggleBtn');
+            var toggleText = document.getElementById('aisToggleText');
+            var queryInput = document.getElementById('aisQueryInput');
+            var scopeSelect = document.getElementById('aisScopeSelect');
+            var scopeHidden = document.getElementById('aisScopeHidden');
+            var gradeSelect = document.getElementById('aisGradeSelect');
+            var searchBtn = document.getElementById('aisSearchBtn');
+            var btnLabel = document.getElementById('aisBtnLabel');
+            var resultsBox = document.getElementById('aisResultsBox');
+            var noticeEl = document.getElementById('aisNotice');
+            var answerEl = document.getElementById('aisAnswerText');
+            var listEl = document.getElementById('aisResultsList');
+            var clearBtn = document.getElementById('aisClearResults');
+
+            var urlParams = new URLSearchParams(window.location.search);
+            var autoOpen = panel.getAttribute('data-auto-open') === 'true' || urlParams.get('aiSearch') === '1';
+            var isOpen = autoOpen;
+
+            function syncToggle() {
+                body.style.display = isOpen ? 'block' : 'none';
+                toggleText.textContent = isOpen ? 'Thu gọn' : 'Mở tìm kiếm AI';
+            }
+            syncToggle();
+
+            if (urlParams.get('aiSearch') === '1' && queryInput) {
+                setTimeout(function () { queryInput.focus(); }, 150);
+            }
+
+            toggleBtn.addEventListener('click', function () {
+                isOpen = !isOpen;
+                syncToggle();
+                if (isOpen && queryInput) queryInput.focus();
+            });
+
+            function getCookie(name) {
+                var value = '; ' + document.cookie;
+                var parts = value.split('; ' + name + '=');
+                if (parts.length === 2) return parts.pop().split(';').shift();
+                return null;
+            }
+
+            function esc(str) {
+                if (!str) return '';
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function runSearch() {
+                var q = queryInput.value.trim();
+                if (q.length < 2) {
+                    queryInput.focus();
+                    return;
+                }
+                var scope = scopeSelect ? scopeSelect.value : (scopeHidden ? scopeHidden.value : 'FAVORITES');
+                var grade = gradeSelect ? gradeSelect.value : '';
+
+                searchBtn.disabled = true;
+                btnLabel.innerHTML = '<span class="ais-spinner"></span> Đang quét ngữ nghĩa...';
+
+                var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+                var xsrf = getCookie('XSRF-TOKEN');
+                if (xsrf) headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrf);
+
+                fetch(apiUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: headers,
+                    body: JSON.stringify({ query: q, scope: scope, grade: grade || null, maxResults: 10 })
+                })
+                .then(function (res) {
+                    return res.json().then(function (data) {
+                        if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
+                        return data;
+                    });
+                })
+                .then(function (data) {
+                    resultsBox.style.display = 'block';
+                    if (data.aiNotice) {
+                        noticeEl.style.display = 'block';
+                        noticeEl.textContent = 'ℹ️ ' + data.aiNotice;
+                    } else {
+                        noticeEl.style.display = 'none';
+                    }
+
+                    var badge = data.aiPowered ? '✨ AI Gemini' : '🔎 Bộ tìm kiếm ngữ nghĩa';
+                    answerEl.innerHTML = '<strong>' + badge + '</strong> (đã quét ' + (data.totalCandidatesScanned || 0) + ' giáo án): ' + esc(data.aiAnswer || '');
+
+                    var items = data.results || [];
+                    if (!items.length) {
+                        listEl.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:20px; color:var(--text-muted); font-size:13px;">Không có giáo án nào khớp sâu với câu hỏi này. Hãy thử mở rộng phạm vi sang "Toàn bộ giáo án" hoặc đổi từ khóa mô tả.</div>';
+                        return;
+                    }
+
+                    listEl.innerHTML = items.map(function (r) {
+                        var scoreCls = r.relevanceScore >= 75 ? 'ais-score' : 'ais-score mid';
+                        var favBadge = r.favorite ? '<span style="font-size:11px; color:#d97706; font-weight:700;">⭐ Mẫu</span>' : '';
+                        var hls = (r.matchedHighlights || []).map(function (h) {
+                            return '<span class="ais-hl">' + esc(h) + '</span>';
+                        }).join(' ');
+                        return '<div class="ais-card">'
+                            + '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">'
+                            + '<a href="' + planBaseUrl + r.planId + '" style="font-weight:700; font-size:14px; color:var(--dark); text-decoration:none; line-height:1.35;">' + esc(r.title) + '</a>'
+                            + '<span class="' + scoreCls + '">' + r.relevanceScore + '% khớp</span>'
+                            + '</div>'
+                            + '<div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-muted); align-items:center;">'
+                            + '<span><b>' + esc(r.departmentName) + '</b></span>'
+                            + '<span>• Khối ' + esc(r.grade) + '</span>'
+                            + '<span>• ' + esc(r.schoolYear) + ' (HK' + r.semester + ')</span>'
+                            + (r.ownerName ? '<span>• GV: ' + esc(r.ownerName) + '</span>' : '')
+                            + favBadge
+                            + '</div>'
+                            + '<div style="font-size:12.5px; color:#1e293b; background:#f8fafc; padding:8px 10px; border-radius:7px; line-height:1.45;">'
+                            + '💡 ' + esc(r.matchReason)
+                            + '</div>'
+                            + (hls ? '<div style="display:flex; gap:5px; flex-wrap:wrap;">' + hls + '</div>' : '')
+                            + '<div style="display:flex; justify-content:flex-end; margin-top:auto; padding-top:4px;">'
+                            + '<a href="' + planBaseUrl + r.planId + '" class="btn btn-outline btn-sm" style="font-size:12px; padding:4px 10px;">Xem giáo án →</a>'
+                            + '</div>'
+                            + '</div>';
+                    }).join('');
+                })
+                .catch(function (err) {
+                    resultsBox.style.display = 'block';
+                    noticeEl.style.display = 'block';
+                    noticeEl.textContent = '⚠️ ' + (err.message || 'Lỗi tìm kiếm AI.');
+                    answerEl.textContent = '';
+                    listEl.innerHTML = '';
+                })
+                .finally(function () {
+                    searchBtn.disabled = false;
+                    btnLabel.textContent = '✨ Tìm bằng AI';
+                });
+            }
+
+            searchBtn.addEventListener('click', runSearch);
+            queryInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    runSearch();
+                }
+            });
+            panel.querySelectorAll('.ais-chip').forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    queryInput.value = chip.getAttribute('data-q') || '';
+                    runSearch();
+                });
+            });
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    resultsBox.style.display = 'none';
+                });
+            }
+        })();
+    </script>
+</div>
+</body>
+</html>

@@ -5,90 +5,185 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập — Hệ thống Quản lý Giáo án THCS Nguyễn Văn Linh</title>
-    <link rel="icon" type="image/x-icon" th:href="@{/img/nvl_logo.png}" style="width: 100px; height: 100px;">
-    <script>
-        (function() {
-            try {
-                var theme = localStorage.getItem('nvl_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                document.documentElement.setAttribute('data-theme', theme);
-            } catch (e) {}
-        })();
-    </script>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <script th:src="@{/js/form-validation.js}" defer></script>
+    <link rel="icon" type="image/x-icon" th:href="@{/img/nvl_logo.png}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='4.0')}">
+    <link rel="stylesheet" th:href="@{/css/ui-theme-pro.css(v='4.1')}">
+    <script th:src="@{/js/form-validation.js(v='4.1')}" defer></script>
 </head>
 
 <body class="auth-page">
-    <div class="auth-card">
-        <div class="auth-header">
-            <div class="auth-brand">
-                <img th:src="@{/img/nvl_logo.png}" alt="Nguyễn Văn Linh" style="width: 88px;">
-            </div>
-            <h1 class="auth-title">Đăng nhập</h1>
-            <p class="auth-subtitle">Cổng quản lý giáo án điện tử trường THCS Nguyễn Văn Linh</p>
-        </div>
-
-        <!-- Alert Messages -->
-        <div th:if="${param.logout}" class="alert alert-success" role="status">
-            <span>Bạn đã đăng xuất khỏi hệ thống thành công.</span>
-        </div>
-        <div th:if="${successMessage}" class="alert alert-success" role="status">
-            <span th:text="${successMessage}">Thành công!</span>
-        </div>
-        <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
-            <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
-        </div>
-
-        <form th:action="@{/login}" th:object="${loginRequest}" method="post" data-validate novalidate>
-            <div class="form-alert" role="alert" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></div>
-
-            <div class="form-group" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
-                <label class="form-label" for="email">Email <span class="req" aria-hidden="true">*</span></label>
-                <input type="email" id="email" th:field="*{email}" class="form-control"
-                       placeholder="giaovien@school.edu.vn" maxlength="150" required autocomplete="email" autofocus
-                       data-pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                       data-msg-required="Vui lòng nhập email."
-                       data-msg-pattern="Email không hợp lệ. Ví dụ: ten@school.edu.vn"
-                       th:attr="aria-invalid=${#fields.hasErrors('email')},aria-describedby='email-error'">
-                <p class="field-error" id="email-error" role="alert"
-                   th:if="${#fields.hasErrors('email')}" th:text="${#fields.errors('email')[0]}"></p>
-            </div>
-
-            <div class="form-group" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <label class="form-label" for="password">Mật khẩu <span class="req" aria-hidden="true">*</span></label>
-                    <a th:href="@{/forgot-password}"
-                       style="font-size: 12px; color: var(--primary); text-decoration: none;">Quên mật khẩu?</a>
+    <div class="auth-split">
+        <!-- Left Institutional Showcase Panel -->
+        <aside class="auth-showcase">
+            <div>
+                <div class="auth-crest-row">
+                    <div class="auth-crest-badge">
+                        <img th:src="@{/img/nvl_logo.png}" alt="Logo THCS Nguyễn Văn Linh">
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #93c5fd;">
+                            Chuyển đổi số giáo dục
+                        </div>
+                        <div style="font-size: 16px; font-weight: 800; color: #ffffff; letter-spacing: -0.01em;">
+                            THCS Nguyễn Văn Linh
+                        </div>
+                    </div>
                 </div>
-                <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="••••••••"
-                       required autocomplete="current-password"
-                       data-msg-required="Vui lòng nhập mật khẩu."
-                       th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby='password-error'">
-                <p class="field-error" id="password-error" role="alert"
-                   th:if="${#fields.hasErrors('password')}" th:text="${#fields.errors('password')[0]}"></p>
+
+                <h2 class="auth-showcase-title">Cổng Quản trị &amp; Thẩm định Giáo án Điện tử</h2>
+                <p class="auth-showcase-desc">
+                    Nền tảng số hóa công tác soạn giảng, ký duyệt chuyên môn và theo dõi tiến độ giữa Ban Giám Hiệu, Tổ trưởng chuyên môn và Giáo viên.
+                </p>
+
+                <div class="auth-feature-list">
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <polyline points="9 15 11 17 15 13"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Chuẩn hóa Kế hoạch bài dạy (CV 5512)</strong>
+                            <span>Lưu trữ đa phiên bản, xem trực tiếp tài liệu và bảo vệ kho giáo án mẫu ⭐.</span>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Phân quyền 5 Tổ chuyên môn thông minh</strong>
+                            <span>Tự động nhận diện tổ hợp môn học, đảm bảo bảo mật và phân cấp duyệt rõ ràng.</span>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Trợ lý AI Thẩm định &amp; Báo cáo giao ban</strong>
+                            <span>Gợi ý nhận xét sư phạm, tìm kiếm ngữ nghĩa và tổng hợp báo cáo định kỳ cho BGH.</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="form-group" style="margin-top: -6px; margin-bottom: 18px;">
-                <label class="form-check" for="rememberMe"
-                       style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer; user-select: none;">
-                    <input type="checkbox" id="rememberMe" th:field="*{rememberMe}"
-                           style="width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;">
-                    <span>Ghi nhớ đăng nhập</span>
-                </label>
+            <div class="auth-showcase-foot">
+                <span>Năm học 2026–2027</span>
+                <span>Bảo mật nội bộ · Trường THCS Nguyễn Văn Linh</span>
+            </div>
+        </aside>
+
+        <!-- Right Login Form Pane -->
+        <main class="auth-form-pane">
+            <div class="auth-mobile-brand">
+                <img th:src="@{/img/nvl_logo.png}" alt="Nguyễn Văn Linh" style="width: 72px; height: 72px; object-fit: contain; margin: 0 auto 10px; display: block;">
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px; padding: 12px;">Đăng nhập</button>
-        </form>
+            <div style="margin-bottom: 24px;">
+                <h1 class="auth-title" style="font-size: 24px; letter-spacing: -0.025em;">Đăng nhập hệ thống</h1>
+                <p class="auth-subtitle" style="font-size: 13.5px; margin-top: 6px;">Nhập tài khoản giáo viên hoặc Ban Giám Hiệu để tiếp tục</p>
+            </div>
 
-        <div style="text-align: center; margin-top: 24px; font-size: 13px; color: var(--text-muted);">
-            Chưa có tài khoản giảng viên?
-            <a th:href="@{/register}" style="color: var(--primary); font-weight: 600; text-decoration: none;">Đăng ký ngay</a>
-        </div>
+            <!-- Alert Messages -->
+            <div th:if="${param.logout}" class="alert alert-success" role="status">
+                <span>Bạn đã đăng xuất khỏi hệ thống thành công.</span>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success" role="status">
+                <span th:text="${successMessage}">Thành công!</span>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+                <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
+            </div>
 
-        <div style="text-align: center; margin-top: 14px; font-size: 12px; color: var(--text-muted);">
-            <a th:href="@{/terms-and-privacy}" target="_blank" style="color: var(--text-muted); text-decoration: none;">Điều khoản sử dụng &amp; Chính sách bảo mật</a>
-        </div>
+            <form th:action="@{/login}" th:object="${loginRequest}" method="post" data-validate novalidate>
+                <div class="form-alert" role="alert" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></div>
+
+                <div class="form-group" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                    <label class="form-label" for="email">Địa chỉ Email <span class="req" aria-hidden="true">*</span></label>
+                    <input type="email" id="email" th:field="*{email}" class="form-control"
+                           placeholder="giaovien@school.edu.vn" maxlength="150" required autocomplete="email" autofocus
+                           data-pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                           data-msg-required="Vui lòng nhập email."
+                           data-msg-pattern="Email không hợp lệ. Ví dụ: ten@school.edu.vn"
+                           th:attr="aria-invalid=${#fields.hasErrors('email')},aria-describedby='email-error'">
+                    <p class="field-error" id="email-error" role="alert"
+                       th:if="${#fields.hasErrors('email')}" th:text="${#fields.errors('email')[0]}"></p>
+                </div>
+
+                <div class="form-group" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label class="form-label" for="password" style="margin-bottom: 0;">Mật khẩu <span class="req" aria-hidden="true">*</span></label>
+                        <a th:href="@{/forgot-password}"
+                           style="font-size: 12.5px; color: var(--primary); font-weight: 600; text-decoration: none;">Quên mật khẩu?</a>
+                    </div>
+                    <div class="auth-pw-wrap">
+                        <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="Nhập mật khẩu của bạn"
+                               required autocomplete="current-password"
+                               data-msg-required="Vui lòng nhập mật khẩu."
+                               th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby='password-error'">
+                        <button type="button" class="auth-pw-toggle" id="toggleLoginPw" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện/ẩn mật khẩu">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="field-error" id="password-error" role="alert"
+                       th:if="${#fields.hasErrors('password')}" th:text="${#fields.errors('password')[0]}"></p>
+                </div>
+
+                <div class="form-group" style="margin-top: -4px; margin-bottom: 20px;">
+                    <label class="form-check" for="rememberMe"
+                           style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer; user-select: none;">
+                        <input type="checkbox" id="rememberMe" th:field="*{rememberMe}"
+                               style="width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;">
+                        <span>Ghi nhớ đăng nhập trên thiết bị này</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px 18px; font-size: 14.5px; border-radius: 10px;">
+                    <span>Đăng nhập vào Cổng Giáo án</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid #eef2f7; font-size: 13.5px; color: var(--text-muted);">
+                Chưa có tài khoản giáo viên?
+                <a th:href="@{/register}" style="color: var(--primary); font-weight: 700; text-decoration: none;">Đăng ký tài khoản</a>
+            </div>
+
+            <div style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted);">
+                <a th:href="@{/terms-and-privacy}" target="_blank" style="color: var(--text-muted); text-decoration: none;">Điều khoản sử dụng &amp; Chính sách bảo mật</a>
+            </div>
+        </main>
     </div>
+
+    <script>
+        (function () {
+            var btn = document.getElementById('toggleLoginPw');
+            var input = document.getElementById('password');
+            if (btn && input) {
+                btn.addEventListener('click', function () {
+                    var isPw = input.type === 'password';
+                    input.type = isPw ? 'text' : 'password';
+                    btn.style.color = isPw ? '#2563eb' : '#64748b';
+                });
+            }
+        })();
+    </script>
 </body>
 
 </html>

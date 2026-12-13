@@ -148,6 +148,7 @@ public class ActiveUserService {
         if (uri.contains("/admin/users/")) return "Chi tiết giáo viên";
         if (uri.contains("/admin/users")) return "Quản lý giáo viên";
         if (uri.contains("/admin/plans")) return "Toàn bộ giáo án (BGH)";
+        if (uri.contains("/admin/ai-reports")) return "Báo cáo chuyên môn AI (BGH)";
         if (uri.contains("/admin/roles")) return "Vai trò & Quyền";
         if (uri.contains("/admin/audit")) return "Nhật ký hệ thống";
         if (uri.contains("/admin/feedback")) return "Hòm thư góp ý (BGH)";

@@ -14,18 +14,20 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <script th:src="@{/js/form-validation.js}" defer></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='4.0')}">
+    <link rel="stylesheet" th:href="@{/css/ui-theme-pro.css(v='4.1')}">
+    <script th:src="@{/js/form-validation.js(v='4.1')}" defer></script>
 </head>
 
 <body class="auth-page">
-    <div class="auth-card" style="max-width: 540px;">
+    <div class="auth-card" style="max-width: 580px;">
         <div class="auth-header">
             <div class="auth-brand">
-                <img th:src="@{/img/nvl_logo.png}" alt="Nguyễn Văn Linh" style="width: 88px;">
+                <img th:src="@{/img/nvl_logo.png}" alt="Nguyễn Văn Linh" style="width: 78px;">
             </div>
-            <h1 class="auth-title">Đăng ký tài khoản</h1>
-            <p class="auth-subtitle">Dành cho giáo viên trường THCS Nguyễn Văn Linh</p>
+            <h1 class="auth-title">Đăng ký tài khoản giáo viên</h1>
+            <p class="auth-subtitle">Cổng Quản lý Giáo án Điện tử — Trường THCS Nguyễn Văn Linh</p>
         </div>
 
         <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
@@ -34,6 +36,14 @@
 
         <form th:action="@{/register}" th:object="${registerRequest}" method="post" data-validate novalidate>
             <div class="form-alert" role="alert" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #edf1f7;">
+                <span style="display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:#0b1b3a;">
+                    <span class="pro-sec-num" style="width:24px; height:24px; font-size:12px;">1</span>
+                    Thông tin cá nhân &amp; công tác
+                </span>
+                <span style="font-size:11.5px; color:#64748b;"><span style="color:#dc2626; font-weight:700;">*</span> Bắt buộc</span>
+            </div>
 
             <div class="form-grid">
                 <div class="form-group" th:classappend="${#fields.hasErrors('lastName')} ? 'has-error'">
@@ -98,16 +108,20 @@
                 </div>
             </div>
 
+            <div style="display:flex; align-items:center; gap:8px; margin: 20px 0 14px; padding-bottom:8px; border-bottom:1px solid #edf1f7; font-size:13.5px; font-weight:700; color:#0b1b3a;">
+                <span class="pro-sec-num" style="width:24px; height:24px; font-size:12px;">2</span>
+                Thiết lập bảo mật &amp; Quy chế sử dụng
+            </div>
+
             <div class="form-group" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
-                <label class="form-label" for="password">Mật khẩu <span class="req" aria-hidden="true">*</span></label>
+                <label class="form-label" for="password"><span class="form-label-main">Mật khẩu <span class="req" aria-hidden="true">*</span></span></label>
                 <input type="password" id="password" th:field="*{password}" class="form-control"
                        placeholder="Tối thiểu 8 ký tự, có chữ và số" minlength="8" maxlength="72" required autocomplete="new-password"
                        data-minlength="8" data-pattern="^(?=.*[A-Za-z])(?=.*\d).+$"
                        data-msg-required="Vui lòng nhập mật khẩu."
                        data-msg-minlength="Mật khẩu cần từ 8 đến 72 ký tự."
                        data-msg-pattern="Mật khẩu phải có cả chữ cái và chữ số."
-                       th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby='password-hint password-error'">
-                <p class="form-hint" id="password-hint">Tối thiểu 8 ký tự, gồm cả chữ cái và chữ số.</p>
+                       th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby='password-error'">
                 <p class="field-error" id="password-error" role="alert"
                    th:if="${#fields.hasErrors('password')}" th:text="${#fields.errors('password')[0]}"></p>
             </div>

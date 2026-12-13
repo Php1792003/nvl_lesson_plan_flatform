@@ -3,20 +3,21 @@
       th:replace="~{layout/layout-base :: layout('Hòm thư Góp ý — Ban Giám Hiệu', ~{::content})}">
 
 <th:block th:fragment="content">
-    <div class="page-container" style="max-width: 1300px; margin: 0 auto;">
+    <div class="fb-page">
 
         <!-- Header Title Banner -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+        <div class="fb-head">
             <div>
-                <h1 style="font-size: 22px; font-weight: 800; color: var(--dark); margin: 0 0 6px; letter-spacing: -0.3px;">
-                    Quản lý Ý kiến &amp; Báo cáo Sự cố
-                </h1>
-                <p style="font-size: 13.5px; color: var(--text-muted); margin: 0;">
-                    Tổng hợp toàn bộ góp ý chuyên môn, kiến nghị và báo lỗi từ các Thầy/Cô gửi đến Ban Giám Hiệu.
-                </p>
+                <h1>Quản lý Ý kiến &amp; Báo cáo Sự cố</h1>
+                <p>Tổng hợp toàn bộ góp ý chuyên môn, kiến nghị và báo lỗi từ các Thầy/Cô gửi đến Ban Giám Hiệu.</p>
             </div>
-            <div style="display: flex; gap: 10px;">
-                <a th:href="@{/feedback}" target="_blank" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="btnAiAnalyzeInbox" class="btn btn-sm"
+                        style="display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); color: #fff; border: none; padding: 9px 16px; font-weight: 700; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(79,70,229,0.25);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"></path></svg>
+                    <span>AI Phân loại &amp; Tóm tắt Hòm thư</span>
+                </button>
+                <a th:href="@{/feedback}" target="_blank" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                     <span>Xem trang gửi góp ý</span>
                 </a>
@@ -24,42 +25,99 @@
         </div>
 
         <!-- 4 KPI Stat Cards -->
-        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
-            <div class="stat-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 12px); padding: 20px; box-shadow: var(--shadow-sm);">
-                <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 6px;">
-                    Tổng số ý kiến
+        <div class="fb-kpi-grid">
+            <div class="fb-kpi-card slate">
+                <div>
+                    <div class="fb-kpi-label">Tổng số ý kiến</div>
+                    <div class="fb-kpi-num" th:text="${stats.total}">0</div>
+                    <div class="fb-kpi-sub">Đã ghi nhận trong hệ thống</div>
                 </div>
-                <div style="font-size: 28px; font-weight: 800; color: var(--dark);" th:text="${stats.total}">0</div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Đã ghi nhận trong hệ thống</div>
+                <div class="fb-kpi-ico">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                </div>
             </div>
 
-            <div class="stat-card" style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #f59e0b; border-radius: var(--radius-md, 12px); padding: 20px; box-shadow: var(--shadow-sm);">
-                <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #d97706; letter-spacing: 0.5px; margin-bottom: 6px;">
-                    Chờ tiếp nhận
+            <div class="fb-kpi-card amber">
+                <div>
+                    <div class="fb-kpi-label">Chờ tiếp nhận</div>
+                    <div class="fb-kpi-num" th:text="${stats.pending}">0</div>
+                    <div class="fb-kpi-sub">Cần BGH xem xét &amp; phân loại</div>
                 </div>
-                <div style="font-size: 28px; font-weight: 800; color: #d97706;" th:text="${stats.pending}">0</div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Cần BGH xem xét &amp; phân loại</div>
+                <div class="fb-kpi-ico">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
             </div>
 
-            <div class="stat-card" style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #3b82f6; border-radius: var(--radius-md, 12px); padding: 20px; box-shadow: var(--shadow-sm);">
-                <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #2563eb; letter-spacing: 0.5px; margin-bottom: 6px;">
-                    Đang xử lý
+            <div class="fb-kpi-card blue">
+                <div>
+                    <div class="fb-kpi-label">Đang xử lý</div>
+                    <div class="fb-kpi-num" th:text="${stats.inProgress}">0</div>
+                    <div class="fb-kpi-sub">Đang giải quyết hoặc xác minh</div>
                 </div>
-                <div style="font-size: 28px; font-weight: 800; color: #2563eb;" th:text="${stats.inProgress}">0</div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Đang giải quyết hoặc xác minh</div>
+                <div class="fb-kpi-ico">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                </div>
             </div>
 
-            <div class="stat-card" style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #10b981; border-radius: var(--radius-md, 12px); padding: 20px; box-shadow: var(--shadow-sm);">
-                <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #059669; letter-spacing: 0.5px; margin-bottom: 6px;">
-                    Đã giải quyết
+            <div class="fb-kpi-card green">
+                <div>
+                    <div class="fb-kpi-label">Đã giải quyết</div>
+                    <div class="fb-kpi-num" th:text="${stats.resolved}">0</div>
+                    <div class="fb-kpi-sub">Đã có phản hồi thỏa đáng</div>
                 </div>
-                <div style="font-size: 28px; font-weight: 800; color: #059669;" th:text="${stats.resolved}">0</div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Đã có phản hồi thỏa đáng</div>
+                <div class="fb-kpi-ico">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </div>
             </div>
         </div>
 
+        <!-- AI Phân loại, Tóm tắt & Gom trùng lặp Hòm thư Panel -->
+        <div id="aiInboxPanel" style="display:none; background: linear-gradient(135deg, rgba(37,99,235,0.04) 0%, rgba(124,58,237,0.05) 100%); border: 1px solid rgba(99,102,241,0.28); border-radius: 14px; padding: 20px 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <div>
+                    <h3 style="font-size:15.5px; font-weight:800; color:var(--dark); margin:0; display:flex; align-items:center; gap:8px;">
+                        <span>✨ Phân tích &amp; Tóm tắt Hòm thư Góp ý bằng AI</span>
+                        <span id="aiInboxBadge" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#e0e7ff; color:#3730a3;"></span>
+                    </h3>
+                    <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">Tự động gắn nhãn (Lỗi hệ thống, Góp ý quy trình, Khẩn cấp...), gom phản ánh trùng lặp và đề xuất hướng xử lý.</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--dark); cursor:pointer;">
+                        <input type="checkbox" id="chkAiOpenOnly"> Chỉ mục chưa xong
+                    </label>
+                    <button type="button" id="btnAiReanalyze" class="btn btn-outline btn-sm" style="font-size:12px;">🔄 Quét lại</button>
+                    <button type="button" id="btnAiApplyAll" class="btn btn-primary btn-sm" style="display:none; font-size:12px;">✓ Áp dụng phân loại AI (<span id="aiChangedCount">0</span>)</button>
+                    <button type="button" id="btnAiClosePanel" style="background:none; border:none; font-size:18px; color:var(--text-muted); cursor:pointer; padding:2px 6px;" aria-label="Đóng">✕</button>
+                </div>
+            </div>
+
+            <div id="aiInboxLoading" style="text-align:center; padding:28px 12px; display:none;">
+                <div style="width:28px; height:28px; border:3px solid #cbd5e1; border-top-color:#4f46e5; border-radius:50%; animation: fbAiSpin 0.8s linear infinite; margin:0 auto 10px;"></div>
+                <div style="font-size:13.5px; font-weight:600; color:var(--dark);">AI đang đọc nội dung góp ý, phân loại mức độ và tìm các phản ánh trùng lặp...</div>
+            </div>
+
+            <div id="aiInboxNotice" style="display:none; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; border-radius:8px; padding:9px 12px; font-size:12.5px; margin-bottom:12px;"></div>
+
+            <div id="aiInboxResult" style="display:none;">
+                <div id="aiInboxOverview" style="background:var(--surface); border-left:4px solid #4f46e5; border-radius:8px; padding:12px 15px; font-size:13.5px; color:var(--dark); line-height:1.55; margin-bottom:14px;"></div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:14px;">
+                    <div style="background:var(--surface); border:1px solid #fecaca; border-radius:10px; padding:14px 16px;">
+                        <div style="font-size:12.5px; font-weight:800; color:#dc2626; margin-bottom:8px; text-transform:uppercase;">🚨 Cảnh báo Khẩn cấp cần xử lý ngay</div>
+                        <div id="aiUrgentList" style="display:flex; flex-direction:column; gap:8px; font-size:12.8px;"></div>
+                    </div>
+
+                    <div style="background:var(--surface); border:1px solid #ddd6fe; border-radius:10px; padding:14px 16px;">
+                        <div style="font-size:12.5px; font-weight:800; color:#6d28d9; margin-bottom:8px; text-transform:uppercase;">🔗 Phản ánh trùng lặp / Cùng chủ đề</div>
+                        <div id="aiDuplicateList" style="display:flex; flex-direction:column; gap:8px; font-size:12.8px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <style>@keyframes fbAiSpin { to { transform: rotate(360deg); } }</style>
+
         <!-- Filter & Search Toolbar -->
-        <div class="filter-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 12px); padding: 18px 20px; margin-bottom: 20px; box-shadow: var(--shadow-sm);">
+        <div class="fb-surface" style="padding: 16px 20px; margin-bottom: 20px;">
             <form th:action="@{/admin/feedbacks}" method="get" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                 <div style="flex: 1 1 200px; min-width: 180px;">
                     <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Tìm kiếm tiêu đề, Thầy/Cô, email, nội dung..." style="font-size: 13.5px;">
@@ -90,28 +148,28 @@
         </div>
 
         <!-- Table Data -->
-        <div class="content-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 12px); overflow: hidden; box-shadow: var(--shadow-sm);">
+        <div class="fb-surface" style="overflow: hidden;">
             <div th:if="${feedbackPage.empty}" style="padding: 48px 24px; text-align: center;">
                 <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" style="margin-bottom: 10px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                 <h3 style="font-size: 16px; font-weight: 700; color: var(--dark); margin: 0 0 4px;">Không tìm thấy ý kiến đóng góp nào</h3>
                 <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Hãy thử thay đổi điều kiện lọc hoặc từ khóa tìm kiếm.</p>
             </div>
 
-            <div th:if="${!feedbackPage.empty}" class="table-responsive" style="overflow-x: auto;">
-                <table class="table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px;">
+            <div th:if="${!feedbackPage.empty}" style="overflow-x: auto;">
+                <table class="fb-table">
                     <thead>
-                        <tr style="background: var(--surface-alt); border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
-                            <th style="padding: 12px 16px; width: 60px;">Mã</th>
-                            <th style="padding: 12px 16px; min-width: 180px;">Giáo viên gửi</th>
-                            <th style="padding: 12px 16px; min-width: 250px;">Tiêu đề &amp; Nội dung</th>
-                            <th style="padding: 12px 16px; min-width: 140px;">Phân loại</th>
-                            <th style="padding: 12px 16px; min-width: 120px;">Trạng thái</th>
-                            <th style="padding: 12px 16px; min-width: 140px;">Thời gian</th>
-                            <th style="padding: 12px 16px; width: 120px; text-align: right;">Hành động</th>
+                        <tr>
+                            <th style="width: 66px;">Mã</th>
+                            <th style="min-width: 190px;">Giáo viên gửi</th>
+                            <th style="min-width: 260px;">Tiêu đề &amp; Nội dung</th>
+                            <th style="min-width: 155px;">Phân loại</th>
+                            <th style="min-width: 125px;">Trạng thái</th>
+                            <th style="min-width: 140px;">Thời gian</th>
+                            <th style="width: 115px; text-align: right;">Hành động</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="fb : ${feedbackPage.content}" style="border-bottom: 1px solid var(--border); transition: background-color 0.15s;">
+                        <tr th:each="fb : ${feedbackPage.content}" th:attr="data-fb-id=${fb.id}" style="border-bottom: 1px solid var(--border); transition: background-color 0.15s;">
                             <td style="padding: 14px 16px; font-weight: 700; color: var(--text-muted);" th:text="'#' + ${fb.id}">#1</td>
                             <td style="padding: 14px 16px;">
                                 <div style="font-weight: 600; color: var(--dark);" th:text="${fb.senderName}">Thầy Nguyễn Văn A</div>
@@ -129,6 +187,7 @@
                                 <div th:if="${fb.priority.name() == 'URGENT' or fb.priority.name() == 'HIGH'}" style="margin-top: 4px;">
                                     <span style="font-size: 11px; color: #dc2626; font-weight: 700;">● Ưu tiên cao</span>
                                 </div>
+                                <div class="ai-row-tag-slot" th:attr="data-slot-id=${fb.id}" style="margin-top: 4px;"></div>
                             </td>
                             <td style="padding: 14px 16px;">
                                 <span class="badge" th:classappend="${fb.status.badgeClass}" th:text="${fb.status.displayName}">Chờ tiếp nhận</span>
@@ -222,7 +281,21 @@
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
-                        <label class="form-label" for="respAdminContent">Nội dung phản hồi gửi Thầy/Cô (sẽ hiển thị trên cổng giáo viên)</label>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                            <label class="form-label" for="respAdminContent" style="margin:0;">Nội dung phản hồi gửi Thầy/Cô (sẽ hiển thị trên cổng giáo viên)</label>
+                            <button type="button" id="btnAiSuggestReply" class="btn btn-sm"
+                                    style="display:inline-flex; align-items:center; gap:5px; background:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%); color:#fff; border:none; border-radius:7px; padding:5px 11px; font-size:12px; font-weight:700; cursor:pointer;">
+                                <span>✨ AI gợi ý phản hồi nhanh</span>
+                            </button>
+                        </div>
+                        <div id="aiReplyHintBox" style="display:none; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:12.5px; color:#1e1b4b;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
+                                <strong id="aiReplyHintHeader">✨ Gợi ý từ AI</strong>
+                                <button type="button" id="btnApplyAiReply" class="btn btn-primary btn-sm" style="font-size:11.5px; padding:3px 10px;">Áp dụng mẫu &amp; trạng thái</button>
+                            </div>
+                            <div id="aiReplyInternalNote" style="color:#4338ca; margin-bottom:4px;"></div>
+                            <div id="aiReplyNotice" style="color:#92400e; font-size:11.5px; display:none;"></div>
+                        </div>
                         <textarea id="respAdminContent" name="adminResponse" class="form-control" rows="5" placeholder="Nhập ý kiến chỉ đạo, phương án giải quyết hoặc hướng dẫn chi tiết cho Thầy/Cô..."></textarea>
                     </div>
 
@@ -253,6 +326,34 @@
             var modalContent = document.getElementById('modalFeedbackContent');
             var respStatus = document.getElementById('respStatus');
             var respAdminContent = document.getElementById('respAdminContent');
+            var currentFeedbackId = null;
+            var lastReplySuggestion = null;
+
+            var aiReplyHintBox = document.getElementById('aiReplyHintBox');
+            var aiReplyHintHeader = document.getElementById('aiReplyHintHeader');
+            var aiReplyInternalNote = document.getElementById('aiReplyInternalNote');
+            var aiReplyNotice = document.getElementById('aiReplyNotice');
+            var btnAiSuggestReply = document.getElementById('btnAiSuggestReply');
+            var btnApplyAiReply = document.getElementById('btnApplyAiReply');
+
+            function getCookie(name) {
+                var value = '; ' + document.cookie;
+                var parts = value.split('; ' + name + '=');
+                if (parts.length === 2) return parts.pop().split(';').shift();
+                return null;
+            }
+
+            function esc(str) {
+                if (!str) return '';
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function aiHeaders() {
+                var h = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+                var xsrf = getCookie('XSRF-TOKEN');
+                if (xsrf) h['X-XSRF-TOKEN'] = decodeURIComponent(xsrf);
+                return h;
+            }
 
             function closeModal() {
                 if (modal) modal.classList.remove('open');
@@ -266,30 +367,278 @@
                 });
             }
 
+            function openModalFromButton(btn) {
+                if (!btn) return;
+                var id = btn.getAttribute('data-id');
+                currentFeedbackId = id;
+                lastReplySuggestion = null;
+                if (aiReplyHintBox) aiReplyHintBox.style.display = 'none';
+
+                var baseFeedbackUrl = /*[[@{/admin/feedbacks/}]]*/ '/portal/admin/feedbacks/';
+                form.action = baseFeedbackUrl + id + '/respond';
+
+                if (modalCode) modalCode.textContent = 'Mã ý kiến: #' + id;
+                if (modalSender) modalSender.textContent = btn.getAttribute('data-sender') || '';
+                if (modalEmail) modalEmail.textContent = '(' + (btn.getAttribute('data-email') || '') + ')';
+                if (modalDept) modalDept.textContent = btn.getAttribute('data-dept') || '';
+                if (modalCreated) modalCreated.textContent = btn.getAttribute('data-created') || '';
+                if (modalCategory) modalCategory.textContent = btn.getAttribute('data-category') || '';
+                if (modalTitle) modalTitle.textContent = btn.getAttribute('data-title') || '';
+                if (modalContent) modalContent.textContent = btn.getAttribute('data-content') || '';
+
+                var curStatus = btn.getAttribute('data-status');
+                if (respStatus && curStatus) respStatus.value = curStatus;
+
+                var curResp = btn.getAttribute('data-response') || '';
+                if (respAdminContent) respAdminContent.value = curResp;
+
+                if (modal) modal.classList.add('open');
+            }
+
             document.querySelectorAll('.btn-respond-feedback').forEach(function(btn) {
-                btn.addEventListener('click', function() {
-                    var id = btn.getAttribute('data-id');
-                    var baseFeedbackUrl = /*[[@{/admin/feedbacks/}]]*/ '/portal/admin/feedbacks/';
-                    form.action = baseFeedbackUrl + id + '/respond';
-
-                    if (modalCode) modalCode.textContent = 'Mã ý kiến: #' + id;
-                    if (modalSender) modalSender.textContent = btn.getAttribute('data-sender') || '';
-                    if (modalEmail) modalEmail.textContent = '(' + (btn.getAttribute('data-email') || '') + ')';
-                    if (modalDept) modalDept.textContent = btn.getAttribute('data-dept') || '';
-                    if (modalCreated) modalCreated.textContent = btn.getAttribute('data-created') || '';
-                    if (modalCategory) modalCategory.textContent = btn.getAttribute('data-category') || '';
-                    if (modalTitle) modalTitle.textContent = btn.getAttribute('data-title') || '';
-                    if (modalContent) modalContent.textContent = btn.getAttribute('data-content') || '';
-
-                    var curStatus = btn.getAttribute('data-status');
-                    if (respStatus && curStatus) respStatus.value = curStatus;
-
-                    var curResp = btn.getAttribute('data-response') || '';
-                    if (respAdminContent) respAdminContent.value = curResp;
-
-                    if (modal) modal.classList.add('open');
-                });
+                btn.addEventListener('click', function() { openModalFromButton(btn); });
             });
+
+            // ============ AI Gợi ý Phản hồi nhanh cho từng góp ý ============
+            var apiFeedbackAiBase = /*[[@{/api/admin/ai/feedbacks}]]*/ '/portal/api/admin/ai/feedbacks';
+
+            if (btnAiSuggestReply) {
+                btnAiSuggestReply.addEventListener('click', function () {
+                    if (!currentFeedbackId) return;
+                    btnAiSuggestReply.disabled = true;
+                    btnAiSuggestReply.innerHTML = '<span>⏳ Đang soạn mẫu...</span>';
+
+                    fetch(apiFeedbackAiBase + '/' + currentFeedbackId + '/suggest-reply', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: aiHeaders()
+                    })
+                    .then(function (res) {
+                        return res.json().then(function (data) {
+                            if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
+                            return data;
+                        });
+                    })
+                    .then(function (data) {
+                        lastReplySuggestion = data;
+                        aiReplyHintBox.style.display = 'block';
+                        aiReplyHintHeader.textContent = '✨ Nhãn AI: ' + (data.aiLabel || '') + ' • Đề xuất trạng thái: ' + (data.suggestedStatusLabel || '');
+                        var relText = (data.relatedFeedbackIds && data.relatedFeedbackIds.length)
+                            ? ' | Trùng/Liên quan: ' + data.relatedFeedbackIds.map(function (i) { return '#' + i; }).join(', ')
+                            : '';
+                        aiReplyInternalNote.textContent = '💡 ' + (data.internalNote || '') + relText;
+
+                        if (data.aiNotice) {
+                            aiReplyNotice.style.display = 'block';
+                            aiReplyNotice.textContent = 'ℹ️ ' + data.aiNotice;
+                        } else {
+                            aiReplyNotice.style.display = 'none';
+                        }
+
+                        // Nếu ô phản hồi đang trống thì điền sẵn luôn cho tiện
+                        if (respAdminContent && !respAdminContent.value.trim() && data.draftReply) {
+                            respAdminContent.value = data.draftReply;
+                            if (respStatus && data.suggestedStatus) respStatus.value = data.suggestedStatus;
+                        }
+                    })
+                    .catch(function (err) {
+                        aiReplyHintBox.style.display = 'block';
+                        aiReplyHintHeader.textContent = '⚠️ Không thể tạo gợi ý phản hồi';
+                        aiReplyInternalNote.textContent = err.message || 'Lỗi kết nối dịch vụ AI.';
+                    })
+                    .finally(function () {
+                        btnAiSuggestReply.disabled = false;
+                        btnAiSuggestReply.innerHTML = '<span>✨ AI gợi ý phản hồi nhanh</span>';
+                    });
+                });
+            }
+
+            if (btnApplyAiReply) {
+                btnApplyAiReply.addEventListener('click', function () {
+                    if (!lastReplySuggestion) return;
+                    if (respAdminContent && lastReplySuggestion.draftReply) {
+                        respAdminContent.value = lastReplySuggestion.draftReply;
+                    }
+                    if (respStatus && lastReplySuggestion.suggestedStatus) {
+                        respStatus.value = lastReplySuggestion.suggestedStatus;
+                    }
+                });
+            }
+
+            // ============ AI Phân loại & Tóm tắt toàn bộ Hòm thư Góp ý ============
+            var btnAnalyze = document.getElementById('btnAiAnalyzeInbox');
+            var btnReanalyze = document.getElementById('btnAiReanalyze');
+            var btnApplyAll = document.getElementById('btnAiApplyAll');
+            var btnClosePanel = document.getElementById('btnAiClosePanel');
+            var chkOpenOnly = document.getElementById('chkAiOpenOnly');
+            var aiPanel = document.getElementById('aiInboxPanel');
+            var aiLoading = document.getElementById('aiInboxLoading');
+            var aiResult = document.getElementById('aiInboxResult');
+            var aiNotice = document.getElementById('aiInboxNotice');
+            var lastInboxAnalysis = null;
+
+            function runInboxAnalysis(forceRefresh) {
+                if (!aiPanel) return;
+                aiPanel.style.display = 'block';
+                aiLoading.style.display = 'block';
+                aiResult.style.display = 'none';
+                aiNotice.style.display = 'none';
+                if (btnApplyAll) btnApplyAll.style.display = 'none';
+                if (btnAnalyze) btnAnalyze.disabled = true;
+
+                var openOnly = chkOpenOnly && chkOpenOnly.checked ? 'true' : 'false';
+                var url = apiFeedbackAiBase + '/analyze?openOnly=' + openOnly + '&forceRefresh=' + (forceRefresh ? 'true' : 'false');
+
+                fetch(url, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: aiHeaders()
+                })
+                .then(function (res) {
+                    return res.json().then(function (data) {
+                        if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
+                        return data;
+                    });
+                })
+                .then(function (data) {
+                    lastInboxAnalysis = data;
+                    renderInboxAnalysis(data);
+                })
+                .catch(function (err) {
+                    aiLoading.style.display = 'none';
+                    aiNotice.style.display = 'block';
+                    aiNotice.textContent = '⚠️ ' + (err.message || 'Không thể phân tích hòm thư bằng AI.');
+                })
+                .finally(function () {
+                    if (btnAnalyze) btnAnalyze.disabled = false;
+                });
+            }
+
+            function renderInboxAnalysis(data) {
+                aiLoading.style.display = 'none';
+                aiResult.style.display = 'block';
+
+                var badge = document.getElementById('aiInboxBadge');
+                if (badge) {
+                    badge.textContent = (data.aiPowered ? 'AI Gemini' : 'Phân tích tự động') + ' · ' + (data.totalAnalyzed || 0) + ' góp ý';
+                }
+                if (data.aiNotice) {
+                    aiNotice.style.display = 'block';
+                    aiNotice.textContent = 'ℹ️ ' + data.aiNotice;
+                }
+
+                document.getElementById('aiInboxOverview').textContent = data.overviewSummary || '';
+
+                // Cảnh báo khẩn cấp
+                var urgEl = document.getElementById('aiUrgentList');
+                var alerts = data.urgentAlerts || [];
+                if (!alerts.length) {
+                    urgEl.innerHTML = '<div style="color:var(--text-muted);">Không có sự cố khẩn cấp nào cần báo động.</div>';
+                } else {
+                    urgEl.innerHTML = alerts.map(function (a) {
+                        return '<div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:9px 11px;">'
+                            + '<div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">'
+                            + '<strong style="color:#991b1b;">#' + a.feedbackId + ' — ' + esc(a.title) + '</strong>'
+                            + '<button type="button" class="btn btn-outline btn-sm btn-ai-jump" data-jump-id="' + a.feedbackId + '" style="font-size:11px; padding:2px 8px; border-color:#ef4444; color:#dc2626;">Xử lý ngay</button>'
+                            + '</div>'
+                            + '<div style="color:#7f1d1d; margin-top:3px;">' + esc(a.reason) + '</div>'
+                            + (a.suggestedAction ? '<div style="color:#b91c1c; font-weight:600; margin-top:2px;">→ ' + esc(a.suggestedAction) + '</div>' : '')
+                            + '</div>';
+                    }).join('');
+                }
+
+                // Nhóm phản ánh trùng lặp
+                var dupEl = document.getElementById('aiDuplicateList');
+                var dups = data.duplicateGroups || [];
+                if (!dups.length) {
+                    dupEl.innerHTML = '<div style="color:var(--text-muted);">Chưa phát hiện nhóm phản ánh nào bị trùng lặp nội dung.</div>';
+                } else {
+                    dupEl.innerHTML = dups.map(function (g) {
+                        var idPills = (g.feedbackIds || []).map(function (fid) {
+                            return '<button type="button" class="btn-ai-jump" data-jump-id="' + fid + '" style="border:1px solid #c4b5fd; background:#f5f3ff; color:#5b21b6; border-radius:5px; padding:1px 7px; font-size:11px; font-weight:700; cursor:pointer;">#' + fid + '</button>';
+                        }).join(' ');
+                        return '<div style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:8px; padding:9px 11px;">'
+                            + '<div style="font-weight:700; color:#4c1d95; margin-bottom:4px;">' + esc(g.topic) + '</div>'
+                            + '<div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:4px;">' + idPills + '</div>'
+                            + '<div style="color:var(--text-body);">' + esc(g.summary) + '</div>'
+                            + (g.recommendedResolution ? '<div style="color:#6d28d9; font-weight:600; margin-top:3px;">💡 ' + esc(g.recommendedResolution) + '</div>' : '')
+                            + '</div>';
+                    }).join('');
+                }
+
+                // Gắn nhãn AI trực tiếp vào từng dòng bảng hiện tại
+                var classes = data.classifications || [];
+                var changedItems = classes.filter(function (c) { return c.changed; });
+                if (btnApplyAll && changedItems.length > 0) {
+                    btnApplyAll.style.display = 'inline-flex';
+                    var cnt = document.getElementById('aiChangedCount');
+                    if (cnt) cnt.textContent = changedItems.length;
+                }
+
+                classes.forEach(function (c) {
+                    var slot = document.querySelector('.ai-row-tag-slot[data-slot-id="' + c.feedbackId + '"]');
+                    if (!slot) return;
+                    var isUrg = c.suggestedPriority === 'URGENT' || c.suggestedPriority === 'HIGH';
+                    var bg = isUrg ? '#fef2f2' : '#eef2ff';
+                    var fg = isUrg ? '#dc2626' : '#4338ca';
+                    var bd = isUrg ? '#fecaca' : '#c7d2fe';
+                    slot.innerHTML = '<span style="display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px; background:' + bg + '; color:' + fg + '; border:1px solid ' + bd + ';" title="' + esc(c.shortSummary || '') + '">✨ AI: ' + esc(c.aiLabel) + '</span>';
+                });
+
+                // Bind nút nhảy nhanh tới modal xử lý
+                aiPanel.querySelectorAll('.btn-ai-jump').forEach(function (jb) {
+                    jb.addEventListener('click', function () {
+                        var fid = jb.getAttribute('data-jump-id');
+                        var targetBtn = document.querySelector('.btn-respond-feedback[data-id="' + fid + '"]');
+                        if (targetBtn) {
+                            openModalFromButton(targetBtn);
+                        } else {
+                            alert('Góp ý #' + fid + ' nằm ở trang khác. Vui lòng dùng ô tìm kiếm hoặc chuyển trang để mở.');
+                        }
+                    });
+                });
+            }
+
+            if (btnAnalyze) btnAnalyze.addEventListener('click', function () { runInboxAnalysis(false); });
+            if (btnReanalyze) btnReanalyze.addEventListener('click', function () { runInboxAnalysis(true); });
+            if (chkOpenOnly) chkOpenOnly.addEventListener('change', function () { runInboxAnalysis(false); });
+            if (btnClosePanel) btnClosePanel.addEventListener('click', function () { aiPanel.style.display = 'none'; });
+
+            if (btnApplyAll) {
+                btnApplyAll.addEventListener('click', function () {
+                    if (!lastInboxAnalysis || !lastInboxAnalysis.classifications) return;
+                    var items = lastInboxAnalysis.classifications
+                        .filter(function (c) { return c.changed; })
+                        .map(function (c) {
+                            return { feedbackId: c.feedbackId, category: c.suggestedCategory, priority: c.suggestedPriority };
+                        });
+                    if (!items.length) return;
+
+                    btnApplyAll.disabled = true;
+                    fetch(apiFeedbackAiBase + '/apply-classification', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: aiHeaders(),
+                        body: JSON.stringify({ items: items })
+                    })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        alert(data.message || 'Đã cập nhật phân loại AI thành công!');
+                        window.location.reload();
+                    })
+                    .catch(function (err) {
+                        alert('Lỗi áp dụng phân loại AI: ' + (err.message || ''));
+                    })
+                    .finally(function () {
+                        btnApplyAll.disabled = false;
+                    });
+                });
+            }
+
+            // Tự động mở phân tích nếu truy cập từ Dashboard với ?aiAnalyze=1
+            if (new URLSearchParams(window.location.search).get('aiAnalyze') === '1') {
+                runInboxAnalysis(false);
+            }
         })();
     </script>
 </th:block>

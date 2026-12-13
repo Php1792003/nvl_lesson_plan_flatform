@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout-base :: layout('Báo cáo Chuyên môn AI — Ban Giám Hiệu', ~{::contentBlock})}">
+
+<body>
+<div th:fragment="contentBlock">
+    <style>
+        .air-wrap { max-width: 1280px; margin: 0 auto; }
+        .air-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+        .air-head h1 { font-size: 23px; font-weight: 800; color: var(--dark); margin: 0 0 6px; letter-spacing: -0.3px; display: flex; align-items: center; gap: 10px; }
+        .air-head p { font-size: 13.5px; color: var(--text-muted); margin: 0; }
+        .air-controls { background: var(--surface); border: 1px solid var(--card-border, var(--border)); border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; box-shadow: var(--card-shadow, var(--shadow-sm)); }
+        .air-seg { display: inline-flex; background: #f1f5fb; border: 1px solid #dfe6f2; border-radius: 11px; padding: 4px; gap: 4px; }
+        .air-seg button { border: none; background: transparent; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #5b6985; cursor: pointer; transition: all 0.16s; font-family: inherit; }
+        .air-seg button.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+        .air-sem-box { display: none; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .air-sem-box.show { display: inline-flex; }
+        .air-btn-ai { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb 0%, #6366f1 55%, #7c3aed 100%); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(79,70,229,0.28); transition: transform 0.16s, box-shadow 0.16s; font-family: inherit; }
+        .air-btn-ai:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(79,70,229,0.34); }
+        .air-btn-ai:disabled { opacity: 0.65; cursor: not-allowed; }
+        .air-hero { background: linear-gradient(135deg, #0b1936 0%, #172e63 55%, #372377 100%); color: #fff; border-radius: 18px; padding: 26px 28px; margin-bottom: 20px; box-shadow: 0 18px 36px -16px rgba(11,25,54,0.45); border: 1px solid rgba(147,197,253,0.16); position: relative; overflow: hidden; }
+        .air-hero::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 28px 28px; pointer-events: none; }
+        .air-hero > * { position: relative; z-index: 1; }
+        .air-hero-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12px; opacity: 0.92; }
+        .air-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); color: #fff; }
+        .air-hero h2 { font-size: 20px; font-weight: 800; margin: 0 0 10px; color: #fff; letter-spacing: -0.02em; }
+        .air-hero-summary { font-size: 14px; line-height: 1.7; color: rgba(241,245,249,0.95); margin: 0; }
+        .air-notice { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 12px; padding: 11px 16px; font-size: 13px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+        .air-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .air-kpi { background: var(--surface); border: 1px solid var(--card-border, var(--border)); border-radius: 14px; padding: 18px 20px; box-shadow: var(--card-shadow, var(--shadow-sm)); transition: transform 0.18s, box-shadow 0.18s; }
+        .air-kpi:hover { transform: translateY(-2px); box-shadow: var(--card-shadow-hover, var(--shadow-md)); }
+        .air-kpi-lbl { font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+        .air-kpi-val { font-size: 28px; font-weight: 800; color: #0b1b3a; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .air-kpi-sub { font-size: 12px; color: #64748b; margin-top: 6px; }
+        .air-grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; margin-bottom: 20px; }
+        @media (max-width: 980px) { .air-grid-2 { grid-template-columns: 1fr; } }
+        .air-card { background: var(--surface); border: 1px solid var(--card-border, var(--border)); border-radius: 16px; padding: 20px 22px; box-shadow: var(--card-shadow, var(--shadow-sm)); margin-bottom: 18px; }
+        .air-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+        .air-card-title { font-size: 15.5px; font-weight: 700; color: var(--dark); margin: 0; display: flex; align-items: center; gap: 8px; }
+        .air-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .air-table th { text-align: left; padding: 10px 10px; font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--surface-alt); }
+        .air-table td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .air-bar-bg { width: 88px; height: 7px; border-radius: 99px; background: #e2e8f0; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+        .air-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2563eb, #10b981); }
+        .air-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+        .air-tag.xuat_sac { background: #dcfce7; color: #15803d; }
+        .air-tag.tot { background: #dbeafe; color: #1d4ed8; }
+        .air-tag.can_cai_thien { background: #fef3c7; color: #b45309; }
+        .air-tag.chua_co_du_lieu { background: #f1f5f9; color: #64748b; }
+        .air-trend-bars { display: flex; align-items: flex-end; gap: 12px; height: 150px; padding: 12px 6px 4px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+        .air-trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+        .air-trend-pair { display: flex; align-items: flex-end; gap: 4px; height: 110px; width: 100%; justify-content: center; }
+        .air-tbar { width: 14px; border-radius: 5px 5px 0 0; min-height: 4px; transition: height 0.35s ease; }
+        .air-tbar.plans { background: #3b82f6; }
+        .air-tbar.evals { background: #8b5cf6; }
+        .air-trend-lbl { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+        .air-lim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+        .air-lim-card { border: 1px solid var(--border); border-left: 4px solid #f59e0b; border-radius: 10px; padding: 14px 16px; background: var(--surface-alt); }
+        .air-lim-card.sev-CAO { border-left-color: #ef4444; background: #fef2f2; }
+        .air-lim-card.sev-THAP { border-left-color: #3b82f6; background: #eff6ff; }
+        .air-action-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+        .air-action-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 9px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.5; }
+        .air-action-num { flex: 0 0 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+        .air-loading { text-align: center; padding: 56px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+        .air-spinner { width: 38px; height: 38px; border: 3.5px solid #e2e8f0; border-top-color: #4f46e5; border-radius: 50%; animation: airSpin 0.8s linear infinite; margin: 0 auto 14px; }
+        @keyframes airSpin { to { transform: rotate(360deg); } }
+    </style>
+
+    <div class="air-wrap">
+        <div class="air-head">
+            <div>
+                <h1>
+                    <span>📊 Báo cáo Chuyên môn Định kỳ bằng AI</span>
+                </h1>
+                <p>Tự động tổng hợp dữ liệu nộp giáo án, tiến độ và nhận xét của 5 Tổ trưởng chuyên môn thành bản tóm tắt điều hành cho cuộc họp giao ban Ban Giám Hiệu.</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="btnCopyBriefing" class="btn btn-outline btn-sm" style="display:none; align-items:center; gap:6px;">
+                    <span>📋 Sao chép nội dung</span>
+                </button>
+                <button type="button" id="btnExportDocx" class="btn btn-outline btn-sm" style="display:none; align-items:center; gap:6px; border-color:#2563eb; color:#2563eb;">
+                    <span>📄 Xuất file Word (.docx)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Thanh chọn kỳ báo cáo -->
+        <div class="air-controls">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div class="air-seg" id="periodSeg" role="tablist">
+                    <button type="button" data-period="WEEK" class="active">Tuần (7 ngày)</button>
+                    <button type="button" data-period="MONTH">Tháng (30 ngày)</button>
+                    <button type="button" data-period="SEMESTER">Theo Học kỳ</button>
+                </div>
+
+                <div class="air-sem-box" id="semesterFilters">
+                    <select id="selSchoolYear" class="form-select" style="font-size: 13px; width: auto; min-width: 130px;">
+                        <option th:each="yr : ${schoolYears}" th:value="${yr}" th:text="${yr}">2026-2027</option>
+                    </select>
+                    <select id="selSemester" class="form-select" style="font-size: 13px; width: auto; min-width: 125px;">
+                        <option value="">Cả năm học</option>
+                        <option value="1">Học kỳ 1</option>
+                        <option value="2">Học kỳ 2</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button type="button" id="btnRefreshReport" class="btn btn-outline btn-sm" title="Bỏ qua bộ nhớ đệm và yêu cầu AI phân tích mới nhất" style="font-size: 12.5px;">
+                    🔄 Phân tích lại
+                </button>
+                <button type="button" id="btnGenerateReport" class="air-btn-ai">
+                    <span>✨ Tổng hợp báo cáo AI</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Trạng thái đang tải -->
+        <div id="airLoading" class="air-loading">
+            <div class="air-spinner"></div>
+            <div style="font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 4px;">AI đang tổng hợp dữ liệu giáo án &amp; nhận xét từ 5 Tổ chuyên môn...</div>
+            <div style="font-size: 13px; color: var(--text-muted);">Quá trình này có thể mất vài giây khi đọc nhận xét của các Tổ trưởng chuyên môn.</div>
+        </div>
+
+        <!-- Trạng thái lỗi -->
+        <div id="airError" class="air-notice" style="display:none; background:#fef2f2; border-color:#fca5a5; color:#b91c1c;"></div>
+
+        <!-- Kết quả báo cáo -->
+        <div id="airContent" style="display:none;">
+            <div id="airNoticeBanner" class="air-notice" style="display:none;"></div>
+
+            <!-- Hero Tóm tắt điều hành -->
+            <div class="air-hero">
+                <div class="air-hero-meta">
+                    <span class="air-pill" id="heroAiBadge">✨ Biên soạn bởi AI Gemini</span>
+                    <span id="heroPeriodMeta">Kỳ báo cáo...</span>
+                </div>
+                <h2 id="heroReportTitle">Báo cáo Tổng hợp Chuyên môn</h2>
+                <p class="air-hero-summary" id="heroSummary"></p>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="air-kpis">
+                <div class="air-kpi">
+                    <div class="air-kpi-lbl">Tổng giáo án nộp trong kỳ</div>
+                    <div class="air-kpi-val" id="kpiTotalPlans">0</div>
+                    <div class="air-kpi-sub" id="kpiRevisedSub">0 bài đã chỉnh sửa phiên bản</div>
+                </div>
+                <div class="air-kpi" style="border-left: 4px solid #2563eb;">
+                    <div class="air-kpi-lbl">Tỷ lệ đã nhận xét / thẩm định</div>
+                    <div class="air-kpi-val" style="color:#2563eb;" id="kpiEvalRate">0%</div>
+                    <div class="air-kpi-sub" id="kpiEvalSub">0 lượt nhận xét từ TTCM &amp; BGH</div>
+                </div>
+                <div class="air-kpi" style="border-left: 4px solid #f59e0b;">
+                    <div class="air-kpi-lbl">Giáo án mẫu / Yêu thích ⭐</div>
+                    <div class="air-kpi-val" style="color:#d97706;" id="kpiFavPlans">0</div>
+                    <div class="air-kpi-sub">Được bảo vệ lưu kho tiêu biểu</div>
+                </div>
+                <div class="air-kpi" style="border-left: 4px solid #10b981;">
+                    <div class="air-kpi-lbl">Giáo viên tham gia nộp bài</div>
+                    <div class="air-kpi-val" style="color:#059669;" id="kpiTeachers">0 / 0</div>
+                    <div class="air-kpi-sub">Tính trên tài khoản đang hoạt động</div>
+                </div>
+            </div>
+
+            <!-- 2 cột: Bảng 5 Tổ chuyên môn + Xu hướng theo tuần -->
+            <div class="air-grid-2">
+                <div class="air-card" style="margin-bottom:0;">
+                    <div class="air-card-head">
+                        <h3 class="air-card-title">🏫 Hiệu quả theo Tổ chuyên môn</h3>
+                        <span style="font-size:12px; color:var(--text-muted);">Tự động gom theo 5 tổ hợp môn</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="air-table">
+                            <thead>
+                                <tr>
+                                    <th>Tổ chuyên môn</th>
+                                    <th>Giáo án</th>
+                                    <th>Tỷ lệ duyệt</th>
+                                    <th>⭐ Mẫu</th>
+                                    <th>GV nộp</th>
+                                    <th>Xếp loại</th>
+                                </tr>
+                            </thead>
+                            <tbody id="groupStatsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="air-card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <div class="air-card-head">
+                            <h3 class="air-card-title">📈 Xu hướng qua các tuần</h3>
+                            <div style="display:flex; gap:10px; font-size:11.5px; color:var(--text-muted);">
+                                <span><b style="color:#3b82f6;">■</b> Giáo án</span>
+                                <span><b style="color:#8b5cf6;">■</b> Nhận xét</span>
+                            </div>
+                        </div>
+                        <div class="air-trend-bars" id="weeklyTrendBars"></div>
+                        <p id="trendAnalysisText" style="font-size:13px; line-height:1.55; color:var(--text-body); margin:0 0 14px;"></p>
+                    </div>
+                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px;">
+                        <div style="font-size:12px; font-weight:700; color:#15803d; margin-bottom:6px;">🏆 TỔ CHUYÊN MÔN TIÊU BIỂU</div>
+                        <ul id="topGroupsList" style="margin:0; padding-left:18px; font-size:12.8px; color:#166534; line-height:1.5;"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 3 hạn chế chuyên môn -->
+            <div class="air-card">
+                <div class="air-card-head">
+                    <h3 class="air-card-title">⚠️ Hạn chế chuyên môn phổ biến toàn trường</h3>
+                    <span style="font-size:12px; color:var(--text-muted);">Phân tích từ nhận xét của Tổ trưởng chuyên môn &amp; BGH</span>
+                </div>
+                <div class="air-lim-grid" id="limitationsGrid"></div>
+            </div>
+
+            <!-- Kiến nghị & Chỉ đạo cuộc họp giao ban -->
+            <div class="air-card">
+                <div class="air-card-head">
+                    <h3 class="air-card-title">📌 Chỉ đạo &amp; Kiến nghị cho cuộc họp giao ban Ban Giám Hiệu</h3>
+                </div>
+                <ul class="air-action-list" id="actionItemsList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        (function () {
+            var currentPeriod = 'WEEK';
+            var lastReportData = null;
+
+            var apiGenerateUrl = /*[[@{/api/admin/ai/reports/generate}]]*/ '/portal/api/admin/ai/reports/generate';
+            var apiExportUrl = /*[[@{/api/admin/ai/reports/export-docx}]]*/ '/portal/api/admin/ai/reports/export-docx';
+
+            var segBtns = document.querySelectorAll('#periodSeg button');
+            var semBox = document.getElementById('semesterFilters');
+            var selSchoolYear = document.getElementById('selSchoolYear');
+            var selSemester = document.getElementById('selSemester');
+            var btnGen = document.getElementById('btnGenerateReport');
+            var btnRefresh = document.getElementById('btnRefreshReport');
+            var btnExport = document.getElementById('btnExportDocx');
+            var btnCopy = document.getElementById('btnCopyBriefing');
+
+            var elLoading = document.getElementById('airLoading');
+            var elError = document.getElementById('airError');
+            var elContent = document.getElementById('airContent');
+
+            function getCookie(name) {
+                var value = '; ' + document.cookie;
+                var parts = value.split('; ' + name + '=');
+                if (parts.length === 2) return parts.pop().split(';').shift();
+                return null;
+            }
+
+            function esc(str) {
+                if (!str) return '';
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function buildHeaders() {
+                var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+                var xsrf = getCookie('XSRF-TOKEN');
+                if (xsrf) headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrf);
+                return headers;
+            }
+
+            segBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    segBtns.forEach(function (b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    currentPeriod = btn.getAttribute('data-period');
+                    if (currentPeriod === 'SEMESTER') {
+                        semBox.classList.add('show');
+                    } else {
+                        semBox.classList.remove('show');
+                    }
+                    loadReport(false);
+                });
+            });
+
+            if (btnGen) btnGen.addEventListener('click', function () { loadReport(false); });
+            if (btnRefresh) btnRefresh.addEventListener('click', function () { loadReport(true); });
+
+            function loadReport(forceRefresh) {
+                elLoading.style.display = 'block';
+                elError.style.display = 'none';
+                elContent.style.display = 'none';
+                btnGen.disabled = true;
+                btnRefresh.disabled = true;
+
+                var payload = {
+                    periodType: currentPeriod,
+                    schoolYear: currentPeriod === 'SEMESTER' && selSchoolYear ? selSchoolYear.value : null,
+                    semester: currentPeriod === 'SEMESTER' && selSemester && selSemester.value ? parseInt(selSemester.value, 10) : null,
+                    forceRefresh: !!forceRefresh
+                };
+
+                fetch(apiGenerateUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: buildHeaders(),
+                    body: JSON.stringify(payload)
+                })
+                .then(function (res) {
+                    return res.json().then(function (data) {
+                        if (!res.ok) throw new Error(data.message || ('Lỗi máy chủ HTTP ' + res.status));
+                        return data;
+                    });
+                })
+                .then(function (data) {
+                    lastReportData = data;
+                    renderReport(data);
+                })
+                .catch(function (err) {
+                    elLoading.style.display = 'none';
+                    elError.style.display = 'flex';
+                    elError.textContent = '⚠️ ' + (err.message || 'Không thể tải báo cáo chuyên môn AI.');
+                })
+                .finally(function () {
+                    btnGen.disabled = false;
+                    btnRefresh.disabled = false;
+                });
+            }
+
+            function ratingLabel(code) {
+                if (code === 'XUAT_SAC') return 'Tiêu biểu';
+                if (code === 'TOT') return 'Tốt';
+                if (code === 'CAN_CAI_THIEN') return 'Cần đẩy mạnh';
+                return 'Chưa có bài';
+            }
+
+            function renderReport(data) {
+                elLoading.style.display = 'none';
+                elError.style.display = 'none';
+                elContent.style.display = 'block';
+                btnExport.style.display = 'inline-flex';
+                btnCopy.style.display = 'inline-flex';
+
+                var notice = document.getElementById('airNoticeBanner');
+                if (data.aiNotice) {
+                    notice.style.display = 'flex';
+                    notice.textContent = 'ℹ️ ' + data.aiNotice;
+                } else {
+                    notice.style.display = 'none';
+                }
+
+                document.getElementById('heroAiBadge').textContent = data.aiPowered
+                    ? (data.cached ? '✨ AI Gemini (Bộ nhớ đệm)' : '✨ Phân tích trực tiếp bởi AI Gemini')
+                    : '📊 Tổng hợp thống kê tự động';
+                document.getElementById('heroPeriodMeta').textContent = 'Kỳ: ' + (data.periodLabel || '');
+                document.getElementById('heroReportTitle').textContent = data.reportTitle || 'Báo cáo Chuyên môn';
+                document.getElementById('heroSummary').textContent = data.executiveSummary || '';
+
+                var m = data.metrics || {};
+                document.getElementById('kpiTotalPlans').textContent = m.totalPlans || 0;
+                document.getElementById('kpiRevisedSub').textContent = (m.revisedPlansCount || 0) + ' giáo án đã chỉnh sửa phiên bản';
+                document.getElementById('kpiEvalRate').textContent = (m.evaluatedPlanRate || 0) + '%';
+                document.getElementById('kpiEvalSub').textContent = (m.evaluatedPlansCount || 0) + '/' + (m.totalPlans || 0) + ' bài (' + (m.totalEvaluations || 0) + ' lượt nhận xét)';
+                document.getElementById('kpiFavPlans').textContent = m.favoritePlansCount || 0;
+                document.getElementById('kpiTeachers').textContent = (m.activeSubmittingTeachers || 0) + ' / ' + (m.totalActiveTeachers || 0);
+
+                // Bảng tổ chuyên môn
+                var tbody = document.getElementById('groupStatsBody');
+                var gs = data.groupStats || [];
+                tbody.innerHTML = gs.map(function (g) {
+                    var cls = (g.ratingLevel || 'CHUA_CO_DU_LIEU').toLowerCase();
+                    var hl = g.aiHighlight ? '<div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">' + esc(g.aiHighlight) + '</div>' : '';
+                    return '<tr>'
+                        + '<td><div style="font-weight:700; color:var(--dark);">' + esc(g.groupName) + '</div>' + hl + '</td>'
+                        + '<td><b>' + (g.planCount || 0) + '</b></td>'
+                        + '<td><span class="air-bar-bg"><span class="air-bar-fill" style="width:' + Math.min(100, g.evaluatedRate || 0) + '%;"></span></span><b>' + (g.evaluatedRate || 0) + '%</b></td>'
+                        + '<td>' + (g.favoriteCount > 0 ? ('⭐ ' + g.favoriteCount) : '0') + '</td>'
+                        + '<td>' + (g.submittingTeachers || 0) + '/' + (g.totalTeachers || 0) + '</td>'
+                        + '<td><span class="air-tag ' + cls + '">' + ratingLabel(g.ratingLevel) + '</span></td>'
+                        + '</tr>';
+                }).join('');
+
+                // Biểu đồ xu hướng tuần
+                var trend = data.weeklyTrend || [];
+                var maxVal = 1;
+                trend.forEach(function (t) { maxVal = Math.max(maxVal, t.planCount || 0, t.evaluationCount || 0); });
+                document.getElementById('weeklyTrendBars').innerHTML = trend.map(function (t) {
+                    var hP = Math.max(6, Math.round(((t.planCount || 0) / maxVal) * 100));
+                    var hE = Math.max(6, Math.round(((t.evaluationCount || 0) / maxVal) * 100));
+                    return '<div class="air-trend-col">'
+                        + '<div class="air-trend-pair">'
+                        + '<div class="air-tbar plans" style="height:' + hP + '%;" title="Giáo án: ' + (t.planCount || 0) + '"></div>'
+                        + '<div class="air-tbar evals" style="height:' + hE + '%;" title="Nhận xét: ' + (t.evaluationCount || 0) + '"></div>'
+                        + '</div>'
+                        + '<div style="font-size:11px; font-weight:700; color:var(--dark);">' + (t.planCount || 0) + '/' + (t.evaluationCount || 0) + '</div>'
+                        + '<div class="air-trend-lbl">' + esc(t.label) + '</div>'
+                        + '</div>';
+                }).join('');
+
+                document.getElementById('trendAnalysisText').textContent = data.trendAnalysis || '';
+
+                var topList = data.topPerformingGroups || [];
+                document.getElementById('topGroupsList').innerHTML = topList.length
+                    ? topList.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
+                    : '<li>Chưa có dữ liệu xếp hạng trong kỳ.</li>';
+
+                // Top hạn chế
+                var lims = data.topLimitations || [];
+                var limGrid = document.getElementById('limitationsGrid');
+                if (!lims.length) {
+                    limGrid.innerHTML = '<div style="font-size:13.5px; color:var(--text-muted); padding:8px 0;">Chưa phát hiện hạn chế chuyên môn nổi bật trong kỳ báo cáo này.</div>';
+                } else {
+                    limGrid.innerHTML = lims.map(function (l, idx) {
+                        var sev = l.severity || 'TRUNG_BINH';
+                        var sevText = sev === 'CAO' ? 'Mức độ cao' : (sev === 'THAP' ? 'Lưu ý nhẹ' : 'Trung bình');
+                        return '<div class="air-lim-card sev-' + esc(sev) + '">'
+                            + '<div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; align-items:center;">'
+                            + '<strong style="font-size:13.5px; color:var(--dark);">' + (idx + 1) + '. ' + esc(l.title) + '</strong>'
+                            + '<span style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px; background:rgba(0,0,0,0.06);">' + sevText + '</span>'
+                            + '</div>'
+                            + '<div style="font-size:11.5px; color:var(--primary); font-weight:600; margin-bottom:6px;">Phạm vi: ' + esc(l.affectedGroups || 'Toàn trường') + '</div>'
+                            + '<p style="font-size:12.8px; color:var(--text-body); margin:0 0 8px; line-height:1.5;">' + esc(l.description) + '</p>'
+                            + (l.suggestedAction ? '<div style="font-size:12.3px; color:#0f766e; font-weight:600;">💡 Đề xuất: ' + esc(l.suggestedAction) + '</div>' : '')
+                            + '</div>';
+                    }).join('');
+                }
+
+                // Kiến nghị / Chỉ đạo
+                var acts = data.actionItems || [];
+                document.getElementById('actionItemsList').innerHTML = acts.map(function (a, idx) {
+                    return '<li><span class="air-action-num">' + (idx + 1) + '</span><span>' + esc(a) + '</span></li>';
+                }).join('');
+            }
+
+            if (btnCopy) {
+                btnCopy.addEventListener('click', function () {
+                    if (!lastReportData) return;
+                    var lines = [
+                        lastReportData.reportTitle,
+                        'Kỳ báo cáo: ' + lastReportData.periodLabel,
+                        '',
+                        '1. TÓM TẮT ĐIỀU HÀNH:',
+                        lastReportData.executiveSummary,
+                        '',
+                        '2. XU HƯỚNG:',
+                        lastReportData.trendAnalysis,
+                        '',
+                        '3. HẠN CHẾ CHUYÊN MÔN CHÍNH:'
+                    ];
+                    (lastReportData.topLimitations || []).forEach(function (l, i) {
+                        lines.push((i + 1) + '. ' + l.title + ' (' + l.affectedGroups + '): ' + l.description);
+                    });
+                    lines.push('', '4. CHỈ ĐẠO ĐỀ XUẤT:');
+                    (lastReportData.actionItems || []).forEach(function (a, i) {
+                        lines.push('- ' + a);
+                    });
+                    navigator.clipboard.writeText(lines.join('\n')).then(function () {
+                        var old = btnCopy.innerHTML;
+                        btnCopy.innerHTML = '<span>✓ Đã sao chép!</span>';
+                        setTimeout(function () { btnCopy.innerHTML = old; }, 2000);
+                    });
+                });
+            }
+
+            if (btnExport) {
+                btnExport.addEventListener('click', function () {
+                    if (!lastReportData) return;
+                    btnExport.disabled = true;
+                    fetch(apiExportUrl, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: buildHeaders(),
+                        body: JSON.stringify(lastReportData)
+                    })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('Không thể xuất file Word.');
+                        return res.blob();
+                    })
+                    .then(function (blob) {
+                        var url = window.URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'Bao_cao_chuyen_mon_AI.docx';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        window.URL.revokeObjectURL(url);
+                    })
+                    .catch(function (err) {
+                        alert(err.message || 'Lỗi xuất file Word.');
+                    })
+                    .finally(function () {
+                        btnExport.disabled = false;
+                    });
+                });
+            }
+
+            // Tự động tải báo cáo tuần ngay khi mở trang
+            loadReport(false);
+        })();
+    </script>
+</div>
+</body>
+</html>

@@ -3,138 +3,204 @@
 
 <body>
     <div th:fragment="contentBlock">
-
-        <div style="max-width: 800px; margin: 0 auto;">
-
-            <!-- Profile Info Card -->
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Thông tin tài khoản</h3>
+        <div class="pro-form-page">
+            <div class="pro-form-page-head">
+                <div>
+                    <h1>Hồ sơ Cá nhân &amp; Bảo mật</h1>
+                    <p>Quản lý thông tin giảng viên, bộ môn giảng dạy và mật khẩu đăng nhập hệ thống.</p>
                 </div>
+                <span class="pro-req-legend"><span class="req">*</span> Thông tin bắt buộc</span>
+            </div>
 
+            <!-- Card 1: Thông tin tài khoản & Công tác -->
+            <div class="pro-form-card">
                 <form th:action="@{/profile/edit}" th:object="${profileEditForm}" method="post" data-validate novalidate>
-                    <div class="form-alert" role="alert" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></div>
+                    <div style="padding: 18px 28px 0;" th:if="${#fields.hasGlobalErrors()}">
+                        <div class="form-alert" role="alert" th:text="${#fields.globalErrors()[0]}"></div>
+                    </div>
 
-                    <div class="form-grid">
-                        <div class="form-group" th:classappend="${#fields.hasErrors('lastName')} ? 'has-error'">
-                            <label class="form-label" for="lastName">Họ <span class="req" aria-hidden="true">*</span></label>
-                            <input type="text" id="lastName" th:field="*{lastName}" class="form-control"
-                                   maxlength="50" required autocomplete="family-name"
-                                   data-pattern="^[\p{L}][\p{L} .'’-]*$"
-                                   data-msg-required="Vui lòng nhập họ."
-                                   data-msg-pattern="Họ chỉ gồm chữ cái và khoảng trắng."
-                                   th:attr="aria-invalid=${#fields.hasErrors('lastName')},aria-describedby='lastName-error'">
-                            <p class="field-error" id="lastName-error" role="alert"
-                               th:if="${#fields.hasErrors('lastName')}" th:text="${#fields.errors('lastName')[0]}"></p>
+                    <div class="pro-form-sec">
+                        <div class="pro-form-sec-head">
+                            <span class="pro-sec-num">1</span>
+                            <div>
+                                <h3 class="pro-sec-title">Thông tin định danh</h3>
+                                <p class="pro-sec-desc">Họ tên hiển thị trên toàn bộ giáo án, đánh giá và báo cáo của nhà trường.</p>
+                            </div>
                         </div>
-                        <div class="form-group" th:classappend="${#fields.hasErrors('givenName')} ? 'has-error'">
-                            <label class="form-label" for="givenName">Tên đệm & Tên <span class="req" aria-hidden="true">*</span></label>
-                            <input type="text" id="givenName" th:field="*{givenName}" class="form-control"
-                                   maxlength="80" required autocomplete="given-name"
-                                   data-pattern="^[\p{L}][\p{L} .'’-]*$"
-                                   data-msg-required="Vui lòng nhập tên đệm và tên."
-                                   data-msg-pattern="Tên đệm và tên chỉ gồm chữ cái và khoảng trắng."
-                                   th:attr="aria-invalid=${#fields.hasErrors('givenName')},aria-describedby='givenName-error'">
-                            <p class="field-error" id="givenName-error" role="alert"
-                               th:if="${#fields.hasErrors('givenName')}" th:text="${#fields.errors('givenName')[0]}"></p>
+
+                        <div class="form-grid">
+                            <div class="form-group" th:classappend="${#fields.hasErrors('lastName')} ? 'has-error'">
+                                <label class="form-label" for="lastName">
+                                    <span class="form-label-main">Họ <span class="req" aria-hidden="true">*</span></span>
+                                </label>
+                                <input type="text" id="lastName" th:field="*{lastName}" class="form-control"
+                                       placeholder="Ví dụ: Nguyễn" maxlength="50" required autocomplete="family-name"
+                                       data-pattern="^[\p{L}][\p{L} .'’-]*$"
+                                       data-msg-required="Vui lòng nhập họ."
+                                       data-msg-pattern="Họ chỉ gồm chữ cái và khoảng trắng."
+                                       th:attr="aria-invalid=${#fields.hasErrors('lastName')},aria-describedby='lastName-error'">
+                                <p class="field-error" id="lastName-error" role="alert"
+                                   th:if="${#fields.hasErrors('lastName')}" th:text="${#fields.errors('lastName')[0]}"></p>
+                            </div>
+                            <div class="form-group" th:classappend="${#fields.hasErrors('givenName')} ? 'has-error'">
+                                <label class="form-label" for="givenName">
+                                    <span class="form-label-main">Tên đệm &amp; Tên <span class="req" aria-hidden="true">*</span></span>
+                                </label>
+                                <input type="text" id="givenName" th:field="*{givenName}" class="form-control"
+                                       placeholder="Ví dụ: Văn An" maxlength="80" required autocomplete="given-name"
+                                       data-pattern="^[\p{L}][\p{L} .'’-]*$"
+                                       data-msg-required="Vui lòng nhập tên đệm và tên."
+                                       data-msg-pattern="Tên đệm và tên chỉ gồm chữ cái và khoảng trắng."
+                                       th:attr="aria-invalid=${#fields.hasErrors('givenName')},aria-describedby='givenName-error'">
+                                <p class="field-error" id="givenName-error" role="alert"
+                                   th:if="${#fields.hasErrors('givenName')}" th:text="${#fields.errors('givenName')[0]}"></p>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">
+                                <span class="form-label-main">Email tài khoản <span class="opt">không thể thay đổi</span></span>
+                            </label>
+                            <input type="email" th:value="${user.email}" class="form-control" disabled>
+                            <div class="form-hint">Email được dùng làm tên đăng nhập và nhận thông báo thẩm định giáo án.</div>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Email tài khoản</label>
-                        <input type="email" th:value="${user.email}" class="form-control" disabled
-                               style="background: var(--surface-alt);">
-                        <div class="form-hint">Email dùng làm tên đăng nhập và nhận thông báo từ hệ thống.</div>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="form-group" th:classappend="${#fields.hasErrors('departmentId')} ? 'has-error'">
-                            <label class="form-label" for="departmentId">Môn học <span class="req" aria-hidden="true">*</span></label>
-                            <select id="departmentId" th:field="*{departmentId}" class="form-select" required
-                                    data-msg-required="Vui lòng chọn môn học."
-                                    th:attr="aria-invalid=${#fields.hasErrors('departmentId')},aria-describedby='departmentId-error'">
-                                <option value="">-- Chọn môn học --</option>
-                                <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"
-                                        th:selected="${user.department != null && dept.id == user.department.id}"></option>
-                            </select>
-                            <p class="field-error" id="departmentId-error" role="alert"
-                               th:if="${#fields.hasErrors('departmentId')}" th:text="${#fields.errors('departmentId')[0]}"></p>
+                    <div class="pro-form-sec">
+                        <div class="pro-form-sec-head">
+                            <span class="pro-sec-num">2</span>
+                            <div>
+                                <h3 class="pro-sec-title">Phân công chuyên môn</h3>
+                                <p class="pro-sec-desc">Bộ môn giảng dạy giúp hệ thống tự động xếp đúng Tổ chuyên môn tương ứng.</p>
+                            </div>
                         </div>
 
-                        <div class="form-group" th:classappend="${#fields.hasErrors('campusId')} ? 'has-error'">
-                            <label class="form-label" for="campusId">Điểm trường / Phân hiệu <span class="req" aria-hidden="true">*</span></label>
-                            <select id="campusId" th:field="*{campusId}" class="form-select" required
-                                    data-msg-required="Vui lòng chọn điểm trường/phân hiệu."
-                                    th:attr="aria-invalid=${#fields.hasErrors('campusId')},aria-describedby='campusId-error'">
-                                <option value="">-- Chọn điểm trường --</option>
-                                <option th:each="c : ${campuses}" th:value="${c.id}" th:text="${c.name}"
-                                        th:selected="${user.campus != null && c.id == user.campus.id}"></option>
-                            </select>
-                            <p class="field-error" id="campusId-error" role="alert"
-                               th:if="${#fields.hasErrors('campusId')}" th:text="${#fields.errors('campusId')[0]}"></p>
+                        <div class="form-grid">
+                            <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('departmentId')} ? 'has-error'">
+                                <label class="form-label" for="departmentId">
+                                    <span class="form-label-main">Môn học giảng dạy <span class="req" aria-hidden="true">*</span></span>
+                                </label>
+                                <select id="departmentId" th:field="*{departmentId}" class="form-select" required
+                                        data-msg-required="Vui lòng chọn môn học."
+                                        th:attr="aria-invalid=${#fields.hasErrors('departmentId')},aria-describedby='departmentId-error'">
+                                    <option value="">-- Chọn môn học --</option>
+                                    <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"
+                                            th:selected="${user.department != null && dept.id == user.department.id}"></option>
+                                </select>
+                                <p class="field-error" id="departmentId-error" role="alert"
+                                   th:if="${#fields.hasErrors('departmentId')}" th:text="${#fields.errors('departmentId')[0]}"></p>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('campusId')} ? 'has-error'">
+                                <label class="form-label" for="campusId">
+                                    <span class="form-label-main">Điểm trường / Phân hiệu <span class="req" aria-hidden="true">*</span></span>
+                                </label>
+                                <select id="campusId" th:field="*{campusId}" class="form-select" required
+                                        data-msg-required="Vui lòng chọn điểm trường/phân hiệu."
+                                        th:attr="aria-invalid=${#fields.hasErrors('campusId')},aria-describedby='campusId-error'">
+                                    <option value="">-- Chọn điểm trường --</option>
+                                    <option th:each="c : ${campuses}" th:value="${c.id}" th:text="${c.name}"
+                                            th:selected="${user.campus != null && c.id == user.campus.id}"></option>
+                                </select>
+                                <p class="field-error" id="campusId-error" role="alert"
+                                   th:if="${#fields.hasErrors('campusId')}" th:text="${#fields.errors('campusId')[0]}"></p>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    <div class="pro-form-footer">
+                        <span style="font-size: 12.5px; color: #64748b;">Thông tin sẽ có hiệu lực ngay sau khi lưu.</span>
+                        <div class="pro-form-footer-right">
+                            <button type="submit" class="btn btn-primary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Lưu thông tin hồ sơ</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
 
-            <!-- Change Password Card -->
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Đổi mật khẩu</h3>
-                </div>
-
+            <!-- Card 2: Đổi mật khẩu bảo mật -->
+            <div class="pro-form-card">
                 <form th:action="@{/change-password}" th:object="${changePasswordForm}" method="post" data-validate novalidate>
-                    <div class="form-alert" role="alert" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></div>
-
-                    <div class="form-group" th:classappend="${#fields.hasErrors('currentPassword')} ? 'has-error'">
-                        <label class="form-label" for="currentPassword">Mật khẩu hiện tại <span class="req" aria-hidden="true">*</span></label>
-                        <input type="password" id="currentPassword" th:field="*{currentPassword}" class="form-control"
-                               placeholder="••••••••" required autocomplete="current-password"
-                               data-msg-required="Vui lòng nhập mật khẩu hiện tại."
-                               th:attr="aria-invalid=${#fields.hasErrors('currentPassword')},aria-describedby='currentPassword-error'">
-                        <p class="field-error" id="currentPassword-error" role="alert"
-                           th:if="${#fields.hasErrors('currentPassword')}" th:text="${#fields.errors('currentPassword')[0]}"></p>
+                    <div style="padding: 18px 28px 0;" th:if="${#fields.hasGlobalErrors()}">
+                        <div class="form-alert" role="alert" th:text="${#fields.globalErrors()[0]}"></div>
                     </div>
 
-                    <div class="form-grid">
-                        <div class="form-group" th:classappend="${#fields.hasErrors('newPassword')} ? 'has-error'">
-                            <label class="form-label" for="newPassword">Mật khẩu mới <span class="req" aria-hidden="true">*</span></label>
-                            <input type="password" id="newPassword" th:field="*{newPassword}" class="form-control"
-                                   placeholder="Tối thiểu 8 ký tự, có chữ và số" minlength="8" maxlength="72" required autocomplete="new-password"
-                                   data-minlength="8" data-pattern="^(?=.*[A-Za-z])(?=.*\d).+$"
-                                   data-msg-required="Vui lòng nhập mật khẩu mới."
-                                   data-msg-minlength="Mật khẩu cần từ 8 đến 72 ký tự."
-                                   data-msg-pattern="Mật khẩu phải có cả chữ cái và chữ số."
-                                   th:attr="aria-invalid=${#fields.hasErrors('newPassword')},aria-describedby='newPassword-hint newPassword-error'">
-                            <p class="form-hint" id="newPassword-hint">Tối thiểu 8 ký tự, gồm cả chữ cái và chữ số.</p>
-                            <p class="field-error" id="newPassword-error" role="alert"
-                               th:if="${#fields.hasErrors('newPassword')}" th:text="${#fields.errors('newPassword')[0]}"></p>
+                    <div class="pro-form-sec">
+                        <div class="pro-form-sec-head">
+                            <span class="pro-sec-num" style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #fcd34d; color: #b45309;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3 class="pro-sec-title">Bảo mật &amp; Đổi mật khẩu</h3>
+                                <p class="pro-sec-desc">Nên sử dụng mật khẩu mạnh tối thiểu 8 ký tự kết hợp chữ cái, chữ số và ký tự đặc biệt.</p>
+                            </div>
                         </div>
 
-                        <div class="form-group" th:classappend="${#fields.hasErrors('confirmPassword')} ? 'has-error'">
-                            <label class="form-label" for="confirmPassword">Xác nhận mật khẩu mới <span class="req" aria-hidden="true">*</span></label>
-                            <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
-                                   placeholder="Nhập lại mật khẩu mới" required autocomplete="new-password" data-match="newPassword"
-                                   data-msg-required="Vui lòng nhập lại mật khẩu mới."
-                                   data-msg-match="Mật khẩu xác nhận không khớp."
-                                   th:attr="aria-invalid=${#fields.hasErrors('confirmPassword')},aria-describedby='confirmPassword-error'">
-                            <p class="field-error" id="confirmPassword-error" role="alert"
-                               th:if="${#fields.hasErrors('confirmPassword')}" th:text="${#fields.errors('confirmPassword')[0]}"></p>
+                        <div class="form-group" th:classappend="${#fields.hasErrors('currentPassword')} ? 'has-error'">
+                            <label class="form-label" for="currentPassword">
+                                <span class="form-label-main">Mật khẩu hiện tại <span class="req" aria-hidden="true">*</span></span>
+                            </label>
+                            <input type="password" id="currentPassword" th:field="*{currentPassword}" class="form-control"
+                                   placeholder="Nhập mật khẩu hiện tại" required autocomplete="current-password"
+                                   data-msg-required="Vui lòng nhập mật khẩu hiện tại."
+                                   th:attr="aria-invalid=${#fields.hasErrors('currentPassword')},aria-describedby='currentPassword-error'">
+                            <p class="field-error" id="currentPassword-error" role="alert"
+                               th:if="${#fields.hasErrors('currentPassword')}" th:text="${#fields.errors('currentPassword')[0]}"></p>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('newPassword')} ? 'has-error'">
+                                <label class="form-label" for="newPassword">
+                                    <span class="form-label-main">Mật khẩu mới <span class="req" aria-hidden="true">*</span></span>
+                                </label>
+                                <input type="password" id="newPassword" th:field="*{newPassword}" class="form-control"
+                                       placeholder="Tối thiểu 8 ký tự, có chữ và số" minlength="8" maxlength="72" required autocomplete="new-password"
+                                       data-minlength="8" data-pattern="^(?=.*[A-Za-z])(?=.*\d).+$"
+                                       data-msg-required="Vui lòng nhập mật khẩu mới."
+                                       data-msg-minlength="Mật khẩu cần từ 8 đến 72 ký tự."
+                                       data-msg-pattern="Mật khẩu phải có cả chữ cái và chữ số."
+                                       th:attr="aria-invalid=${#fields.hasErrors('newPassword')},aria-describedby='newPassword-error'">
+                                <p class="field-error" id="newPassword-error" role="alert"
+                                   th:if="${#fields.hasErrors('newPassword')}" th:text="${#fields.errors('newPassword')[0]}"></p>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('confirmPassword')} ? 'has-error'">
+                                <label class="form-label" for="confirmPassword">
+                                    <span class="form-label-main">Xác nhận mật khẩu mới <span class="req" aria-hidden="true">*</span></span>
+                                </label>
+                                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
+                                       placeholder="Nhập lại mật khẩu mới" required autocomplete="new-password" data-match="newPassword"
+                                       data-msg-required="Vui lòng nhập lại mật khẩu mới."
+                                       data-msg-match="Mật khẩu xác nhận không khớp."
+                                       th:attr="aria-invalid=${#fields.hasErrors('confirmPassword')},aria-describedby='confirmPassword-error'">
+                                <p class="field-error" id="confirmPassword-error" role="alert"
+                                   th:if="${#fields.hasErrors('confirmPassword')}" th:text="${#fields.errors('confirmPassword')[0]}"></p>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-secondary">Đổi mật khẩu</button>
+                    <div class="pro-form-footer">
+                        <span style="font-size: 12.5px; color: #64748b;">Các phiên đăng nhập cũ sẽ cần xác thực lại sau khi đổi mật khẩu.</span>
+                        <div class="pro-form-footer-right">
+                            <button type="submit" class="btn btn-primary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                <span>Cập nhật mật khẩu</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
-
         </div>
-
     </div>
 </body>
 

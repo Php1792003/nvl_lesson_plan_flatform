@@ -336,6 +336,11 @@
             <!-- ================= Giáo án yêu thích  ================= -->
             <section class="pl-panel reveal" style="--i:1" th:if="${currentTab == 'favorite'}">
 
+                <!-- AI Tìm kiếm Ngữ nghĩa trên Kho Giáo án mẫu / Yêu thích -->
+                <div style="padding: 16px 16px 0 16px;">
+                    <div th:replace="~{fragments/ai-semantic-search-panel :: semanticSearchPanel('FAVORITES', true, 'true')}"></div>
+                </div>
+
                 <div class="pl-empty" th:if="${favoritePage.empty and selectedDept == null and (search == null or search.isEmpty())}">
                     <div class="ico" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"

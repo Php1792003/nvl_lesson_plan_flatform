@@ -52,6 +52,16 @@ public class LessonPlanAccessService {
             }
         }
 
+        // 5. Giáo án mẫu / Yêu thích (⭐) được mở cho người dùng có quyền xem kho giáo án yêu thích
+        if (plan.isFavorite()) {
+            boolean canViewFavorites = user.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .anyMatch(a -> a.equals("PLAN_FAVORITE_VIEW"));
+            if (canViewFavorites) {
+                return true;
+            }
+        }
+
         return false;
     }
 

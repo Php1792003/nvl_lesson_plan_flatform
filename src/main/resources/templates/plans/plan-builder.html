@@ -41,6 +41,7 @@
                                 <label class="up-label" for="title">Tiêu đề giáo án <span class="req">*</span></label>
                                 <input type="text" id="title" th:field="*{title}" class="up-control"
                                     placeholder="Ví dụ: Kế hoạch bài dạy Bài 1 - Dao động điều hòa" maxlength="200"
+                                    data-counter="true"
                                     required autofocus data-msg-required="Vui lòng nhập tiêu đề giáo án."
                                     th:attr="aria-invalid=${#fields.hasErrors('title')},aria-describedby='title-error'">
                                 <p class="field-error" id="title-error" role="alert"
@@ -130,9 +131,11 @@
                             <div class="up-row c2">
                                 <div class="form-group up-field"
                                     th:classappend="${#fields.hasErrors('weekNo')} ? 'has-error'">
-                                    <label class="up-label" for="weekNo">Từ tuần <span class="opt">(tuỳ chọn)</span></label>
+                                    <label class="up-label" for="weekNo"><span>Từ tuần <span class="opt">tuỳ chọn</span></span></label>
                                     <input type="number" id="weekNo" th:field="*{weekNo}" class="up-control"
                                         placeholder="Ví dụ: 1 hoặc 3" min="1" max="35"
+                                        data-msg-min="Tuần học phải từ 1 đến 35."
+                                        data-msg-max="Tuần học tối đa là 35."
                                         th:attr="aria-invalid=${#fields.hasErrors('weekNo')},aria-describedby='weekNo-error'">
                                     <p class="field-error" id="weekNo-error" role="alert"
                                         th:if="${#fields.hasErrors('weekNo')}" th:text="${#fields.errors('weekNo')[0]}">
@@ -140,9 +143,13 @@
                                 </div>
                                 <div class="form-group up-field"
                                     th:classappend="${#fields.hasErrors('endWeekNo')} ? 'has-error'">
-                                    <label class="up-label" for="endWeekNo">Đến tuần <span class="opt">(để trống nếu 1 tuần)</span></label>
+                                    <label class="up-label" for="endWeekNo"><span>Đến tuần <span class="opt">để trống nếu 1 tuần</span></span></label>
                                     <input type="number" id="endWeekNo" th:field="*{endWeekNo}" class="up-control"
-                                        placeholder="Ví dụ: 5 (để trống nếu 1 tuần)" min="1" max="35"
+                                        placeholder="Ví dụ: 5" min="1" max="35"
+                                        data-gte="weekNo"
+                                        data-msg-min="Tuần học phải từ 1 đến 35."
+                                        data-msg-max="Tuần học tối đa là 35."
+                                        data-msg-gte="Tuần kết thúc phải lớn hơn hoặc bằng tuần bắt đầu."
                                         th:attr="aria-invalid=${#fields.hasErrors('endWeekNo')},aria-describedby='endWeekNo-error'">
                                     <p class="field-error" id="endWeekNo-error" role="alert"
                                         th:if="${#fields.hasErrors('endWeekNo')}" th:text="${#fields.errors('endWeekNo')[0]}">
@@ -153,9 +160,11 @@
                             <div class="up-row c2">
                                 <div class="form-group up-field"
                                     th:classappend="${#fields.hasErrors('startPeriod')} ? 'has-error'">
-                                    <label class="up-label" for="startPeriod">Từ tiết <span class="opt"></span></label>
+                                    <label class="up-label" for="startPeriod"><span>Từ tiết <span class="opt">tuỳ chọn</span></span></label>
                                     <input type="number" id="startPeriod" th:field="*{startPeriod}" class="up-control"
                                         placeholder="Ví dụ: 1 hoặc 5" min="1" max="200"
+                                        data-msg-min="Số tiết phải từ 1 đến 200."
+                                        data-msg-max="Số tiết tối đa là 200."
                                         th:attr="aria-invalid=${#fields.hasErrors('startPeriod')},aria-describedby='startPeriod-error'">
                                     <p class="field-error" id="startPeriod-error" role="alert"
                                         th:if="${#fields.hasErrors('startPeriod')}"
@@ -163,10 +172,13 @@
                                 </div>
                                 <div class="form-group up-field"
                                     th:classappend="${#fields.hasErrors('endPeriod')} ? 'has-error'">
-                                    <label class="up-label" for="endPeriod">Đến tiết <span class="opt">(để trống nếu
-                                            giáo án 1 tiết)</span></label>
+                                    <label class="up-label" for="endPeriod"><span>Đến tiết <span class="opt">để trống nếu 1 tiết</span></span></label>
                                     <input type="number" id="endPeriod" th:field="*{endPeriod}" class="up-control"
-                                        placeholder="Ví dụ: 3 hoặc 10 (để trống nếu 1 tiết)" min="1" max="200"
+                                        placeholder="Ví dụ: 3 hoặc 10" min="1" max="200"
+                                        data-gte="startPeriod"
+                                        data-msg-min="Số tiết phải từ 1 đến 200."
+                                        data-msg-max="Số tiết tối đa là 200."
+                                        data-msg-gte="Tiết kết thúc phải lớn hơn hoặc bằng tiết bắt đầu."
                                         th:attr="aria-invalid=${#fields.hasErrors('endPeriod')},aria-describedby='endPeriod-error'">
                                     <p class="field-error" id="endPeriod-error" role="alert"
                                         th:if="${#fields.hasErrors('endPeriod')}"
