@@ -448,21 +448,21 @@
                     var pageTitle = u.lastPageTitle || u.lastUri || 'Đang hoạt động';
 
                     html += '<div class="online-user-item">'
-                          +   '<div class="online-user-avatar" style="background:' + (isAdminRole ? '#2563eb' : '#0d9488') + '">' + esc(initial) + '</div>'
-                          +   '<div class="online-user-info">'
-                          +     '<div class="online-user-top">'
-                          +       '<span class="online-user-name">' + esc(u.fullName) + '</span>'
-                          +       '<span style="display:inline-block; font-size:11px; font-weight:600; padding:1px 8px; border-radius:12px; ' + badgeStyle + '">' + esc(u.roleName) + '</span>'
-                          +     '</div>'
-                          +     '<div class="online-user-email">' + esc(u.email) + ' • <span style="color:var(--text-muted);">' + esc(dept) + ' (' + esc(campus) + ')</span></div>'
-                          +     '<div class="online-user-status">'
-                          +       '<span class="live-dot" style="width:6px; height:6px;"></span>'
-                          +       '<span>Đang xem: <b>' + esc(pageTitle) + '</b></span>'
-                          +       '<span style="margin:0 5px; opacity:0.5;">•</span>'
-                          +       '<span style="color:var(--text-muted);">' + timeAgo + '</span>'
-                          +     '</div>'
-                          +   '</div>'
-                          + '</div>';
+                        + '<div class="online-user-avatar" style="background:' + (isAdminRole ? '#2563eb' : '#0d9488') + '">' + esc(initial) + '</div>'
+                        + '<div class="online-user-info">'
+                        + '<div class="online-user-top">'
+                        + '<span class="online-user-name">' + esc(u.fullName) + '</span>'
+                        + '<span style="display:inline-block; font-size:11px; font-weight:600; padding:1px 8px; border-radius:12px; ' + badgeStyle + '">' + esc(u.roleName) + '</span>'
+                        + '</div>'
+                        + '<div class="online-user-email">' + esc(u.email) + ' • <span style="color:var(--text-muted);">' + esc(dept) + ' (' + esc(campus) + ')</span></div>'
+                        + '<div class="online-user-status">'
+                        + '<span class="live-dot" style="width:6px; height:6px;"></span>'
+                        + '<span>Đang xem: <b>' + esc(pageTitle) + '</b></span>'
+                        + '<span style="margin:0 5px; opacity:0.5;">•</span>'
+                        + '<span style="color:var(--text-muted);">' + timeAgo + '</span>'
+                        + '</div>'
+                        + '</div>'
+                        + '</div>';
                 });
                 modalList.innerHTML = html;
             }
@@ -472,20 +472,20 @@
                 fetch(contextPath + '/api/dashboard/active-users', {
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
-                .then(function (res) { return res.json(); })
-                .then(function (data) {
-                    if (data && typeof data.count !== 'undefined') {
-                        if (onlineCountEl) onlineCountEl.textContent = data.count;
-                        if (modalCount) modalCount.textContent = data.count;
-                        renderActiveUsers(data.users || []);
-                    }
-                })
-                .catch(function (err) {
-                    console.warn('Lỗi lấy dữ liệu người dùng trực tuyến:', err);
-                })
-                .finally(function () {
-                    if (refreshBtn) refreshBtn.classList.remove('loading');
-                });
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        if (data && typeof data.count !== 'undefined') {
+                            if (onlineCountEl) onlineCountEl.textContent = data.count;
+                            if (modalCount) modalCount.textContent = data.count;
+                            renderActiveUsers(data.users || []);
+                        }
+                    })
+                    .catch(function (err) {
+                        console.warn('Lỗi lấy dữ liệu người dùng trực tuyến:', err);
+                    })
+                    .finally(function () {
+                        if (refreshBtn) refreshBtn.classList.remove('loading');
+                    });
             }
 
             // Tự động cập nhật mỗi 15 giây
@@ -831,491 +831,491 @@
             form.submit();
         }
 
-        // Khôi phục vị trí con trỏ nếu vừa tìm kiếm tự động
-        if (fSearch && sessionStorage.getItem('keepPlanSearchFocus') === 'true') {
-            sessionStorage.removeItem('keepPlanSearchFocus');
-            fSearch.focus();
-            var len = fSearch.value.length;
-            fSearch.setSelectionRange(len, len);
-        }
+            // Khôi phục vị trí con trỏ nếu vừa tìm kiếm tự động
+            if (fSearch && sessionStorage.getItem('keepPlanSearchFocus') === 'true') {
+                sessionStorage.removeItem('keepPlanSearchFocus');
+                fSearch.focus();
+                var len = fSearch.value.length;
+                fSearch.setSelectionRange(len, len);
+            }
 
-        // ================= Tìm kiếm giáo án toàn hệ thống (Server-side Search & Debounce) =================
-        if (fSearch) {
-            var planSearchTimer = null;
-            var lastPlanQuery = fSearch.value.trim();
+            // ================= Tìm kiếm giáo án toàn hệ thống (Server-side Search & Debounce) =================
+            if (fSearch) {
+                var planSearchTimer = null;
+                var lastPlanQuery = fSearch.value.trim();
 
-            fSearch.addEventListener('input', function () {
-                clearTimeout(planSearchTimer);
-                var currentVal = fSearch.value.trim();
-                // Tự động tìm kiếm toàn hệ thống sau 500ms khi người dùng ngừng gõ
-                planSearchTimer = setTimeout(function () {
-                    if (currentVal !== lastPlanQuery) {
-                        sessionStorage.setItem('keepPlanSearchFocus', 'true');
-                        submitForm();
-                    }
-                }, 500);
-            });
-
-            fSearch.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
+                fSearch.addEventListener('input', function () {
                     clearTimeout(planSearchTimer);
-                    submitForm();
-                } else if (e.key === 'Escape') {
-                    fSearch.value = '';
-                    clearTimeout(planSearchTimer);
-                    submitForm();
-                }
-            });
-        }
-
-        /* Chip bộ lọc đang áp dụng */
-        var host = NVL.$('chipHost');
-        var items = [];
-        var isEn = false;
-        try {
-            isEn = (document.cookie.indexOf('nvl_lang=en') !== -1 || (window.localStorage && localStorage.getItem('nvl_lang') === 'en'));
-        } catch (e) {}
-        if (fSearch && fSearch.value.trim()) items.push({ el: fSearch, text: (isEn ? 'Keyword: ' : 'Từ khoá: ') + fSearch.value.trim() });
-        if (fDept && fDept.value) items.push({ el: fDept, text: fDept.options[fDept.selectedIndex].text });
-        if (fYear && fYear.value && fYear.value.trim()) {
-            var prefix = isEn ? 'School year ' : 'Năm học ';
-            var yText = (fYear.tagName === 'SELECT') ? (prefix + fYear.options[fYear.selectedIndex].text) : (prefix + fYear.value.trim());
-            items.push({ el: fYear, text: yText });
-        }
-        if (fSem && fSem.value) items.push({ el: fSem, text: fSem.options[fSem.selectedIndex].text });
-        if (fFav && fFav.value) items.push({ el: fFav, text: fFav.options[fFav.selectedIndex].text });
-
-        if (host && items.length) {
-            items.forEach(function (it) {
-                var chip = document.createElement('span');
-                chip.className = 'ad-chip';
-                var label = document.createElement('span');
-                label.textContent = it.text;
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.setAttribute('aria-label', (isEn ? 'Remove filter ' : 'Bỏ bộ lọc ') + it.text);
-                btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-                btn.addEventListener('click', function () { it.el.value = ''; submitForm(); });
-                chip.appendChild(label);
-                chip.appendChild(btn);
-                host.appendChild(chip);
-            });
-            var bar = NVL.$('activeBar');
-            if (bar) bar.classList.add('show');
-        }
-
-        if (fDept) fDept.addEventListener('change', submitForm);
-        if (fYear) fYear.addEventListener('change', submitForm);
-        if (fSem) fSem.addEventListener('change', submitForm);
-        if (fFav) fFav.addEventListener('change', submitForm);
-        if (form) {
-            form.addEventListener('submit', function () {
-                root.classList.add('is-loading');
-                var pb = NVL.$('navProgress'); if (pb) pb.classList.add('run');
-            });
-        }
-    };
-
-    /* ==========================================================================
-       MODULE 5: ADMIN USERS MANAGEMENT (.usr)
-       ========================================================================== */
-    NVL.initAdminUsers = function () {
-        var root = NVL.$('usrRoot');
-        if (!root) return;
-
-        var rows = NVL.setupRowDelays('#usTable tbody tr');
-        requestAnimationFrame(function () {
-            requestAnimationFrame(function () { root.classList.add('is-ready'); });
-        });
-
-        NVL.setupAvatars('.us-person', '.us-avatar', '.nm');
-        NVL.setupRowClicks(rows, 'a[href].us-btn');
-
-        /* Duyệt nhanh tài khoản */
-        document.querySelectorAll('.approve-form').forEach(function (f) {
-            f.addEventListener('submit', function (e) {
-                if (f.__busy) { e.preventDefault(); return; }
-                f.__busy = true;
-                var b = f.querySelector('button');
-                if (b) {
-                    var sp = b.querySelector('span');
-                    if (sp) sp.textContent = 'Đang duyệt...';
-                    setTimeout(function () { b.disabled = true; }, 0);
-                }
-            });
-        });
-
-        var form = NVL.$('filterForm');
-        var fSearch = NVL.$('fSearch'), fDept = NVL.$('fDept'), fCampus = NVL.$('fCampus');
-        var usShown = NVL.$('usShown');
-        var usNoMatch = NVL.$('usNoMatch');
-
-        function submitForm() {
-            root.classList.add('is-loading');
-            var pb = NVL.$('navProgress'); if (pb) pb.classList.add('run');
-            form.submit();
-        }
-
-        // Khôi phục vị trí con trỏ nếu vừa tìm kiếm tự động
-        if (fSearch && sessionStorage.getItem('keepUserSearchFocus') === 'true') {
-            sessionStorage.removeItem('keepUserSearchFocus');
-            fSearch.focus();
-            var len = fSearch.value.length;
-            fSearch.setSelectionRange(len, len);
-        }
-
-        // ================= Tìm kiếm giáo viên toàn hệ thống (Server-side Search & Debounce) =================
-        if (fSearch) {
-            var userSearchTimer = null;
-            var lastUserQuery = fSearch.value.trim();
-
-            fSearch.addEventListener('input', function () {
-                clearTimeout(userSearchTimer);
-                var currentVal = fSearch.value.trim();
-                // Tự động tìm kiếm toàn hệ thống sau 500ms khi người dùng ngừng gõ
-                userSearchTimer = setTimeout(function () {
-                    if (currentVal !== lastUserQuery) {
-                        sessionStorage.setItem('keepUserSearchFocus', 'true');
-                        submitForm();
-                    }
-                }, 500);
-            });
-
-            fSearch.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    clearTimeout(userSearchTimer);
-                    submitForm();
-                } else if (e.key === 'Escape') {
-                    fSearch.value = '';
-                    clearTimeout(userSearchTimer);
-                    submitForm();
-                }
-            });
-        }
-
-        var host = NVL.$('chipHost');
-        var items = [];
-        if (fSearch && fSearch.value.trim()) items.push({ el: fSearch, text: 'Từ khoá: ' + fSearch.value.trim() });
-        if (fDept && fDept.value) items.push({ el: fDept, text: fDept.options[fDept.selectedIndex].text });
-        if (fCampus && fCampus.value) items.push({ el: fCampus, text: fCampus.options[fCampus.selectedIndex].text });
-
-        if (host && items.length) {
-            items.forEach(function (it) {
-                var chip = document.createElement('span');
-                chip.className = 'us-chip';
-                var label = document.createElement('span');
-                label.textContent = it.text;
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.setAttribute('aria-label', 'Bỏ bộ lọc ' + it.text);
-                btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-                btn.addEventListener('click', function () { it.el.value = ''; submitForm(); });
-                chip.appendChild(label);
-                chip.appendChild(btn);
-                host.appendChild(chip);
-            });
-            var bar = NVL.$('activeBar');
-            if (bar) bar.classList.add('show');
-        }
-
-        if (fDept) fDept.addEventListener('change', submitForm);
-        if (fCampus) fCampus.addEventListener('change', submitForm);
-        if (form) {
-            form.addEventListener('submit', function () {
-                root.classList.add('is-loading');
-                var pb = NVL.$('navProgress'); if (pb) pb.classList.add('run');
-            });
-        }
-    };
-
-    /* ==========================================================================
-       MODULE 6: ADMIN ROLES & PERMISSIONS (.rol)
-       ========================================================================== */
-    NVL.initAdminRoles = function () {
-        var root = NVL.$('rolRoot');
-        if (!root) return;
-
-        requestAnimationFrame(function () {
-            requestAnimationFrame(function () { root.classList.add('is-ready'); });
-        });
-
-        /* Thu gọn danh sách quyền trên thẻ */
-        var LIMIT = 6;
-        document.querySelectorAll('[data-perms]').forEach(function (box) {
-            var tags = Array.prototype.slice.call(box.querySelectorAll('.rl-tag'));
-            if (tags.length <= LIMIT) return;
-            tags.slice(LIMIT).forEach(function (t) { t.classList.add('hide'); });
-            var more = document.createElement('button');
-            more.type = 'button';
-            more.className = 'rl-more';
-            var extra = tags.length - LIMIT;
-            more.textContent = '+' + extra + ' quyền khác';
-            var open = false;
-            more.addEventListener('click', function () {
-                open = !open;
-                tags.slice(LIMIT).forEach(function (t) { t.classList.toggle('hide', !open); });
-                more.textContent = open ? 'Thu gọn' : '+' + extra + ' quyền khác';
-            });
-            box.appendChild(more);
-        });
-
-        /* Tìm kiếm vai trò */
-        var cards = Array.prototype.slice.call(document.querySelectorAll('#roleGrid .rl-card'));
-        var rs = NVL.$('roleSearch');
-        if (rs && cards.length) {
-            cards.forEach(function (c) {
-                var nameText = c.querySelector('.rl-name') ? c.querySelector('.rl-name').textContent : '';
-                var codeText = c.querySelector('.rl-code') ? c.querySelector('.rl-code').textContent : '';
-                c.__text = NVL.norm(nameText + ' ' + codeText);
-            });
-            var shownEl = NVL.$('roleShown');
-            var noMatch = NVL.$('roleNoMatch');
-
-            function applyRoles() {
-                var q = NVL.norm(rs.value.trim());
-                var n = 0;
-                cards.forEach(function (c) {
-                    var ok = !q || c.__text.indexOf(q) !== -1;
-                    c.style.display = ok ? '' : 'none';
-                    c.classList.remove('reveal');
-                    if (ok) n++;
+                    var currentVal = fSearch.value.trim();
+                    // Tự động tìm kiếm toàn hệ thống sau 500ms khi người dùng ngừng gõ
+                    planSearchTimer = setTimeout(function () {
+                        if (currentVal !== lastPlanQuery) {
+                            sessionStorage.setItem('keepPlanSearchFocus', 'true');
+                            submitForm();
+                        }
+                    }, 500);
                 });
-                if (shownEl) shownEl.textContent = n;
-                if (noMatch) noMatch.classList.toggle('hidden', n !== 0);
+
+                fSearch.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            clearTimeout(planSearchTimer);
+                            submitForm();
+                        } else if (e.key === 'Escape') {
+                            fSearch.value = '';
+                            clearTimeout(planSearchTimer);
+                            submitForm();
+                        }
+                    });
             }
-            rs.addEventListener('input', applyRoles);
-            applyRoles();
-        }
 
-        /* Hộp thoại dialog modal */
-        function openDialog(d) {
-            if (!d) return;
-            d.classList.remove('closing');
-            if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
-            var first = d.querySelector('input[type="text"]');
-            if (first) first.focus();
-        }
-        function finishClose(d) {
-            d.classList.remove('closing');
-            if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
-            var f = d.querySelector('form');
-            if (f && !f.__busy) { f.reset(); if (d.__count) d.__count(); }
-        }
-        function closeDialog(d) {
-            if (!d || !d.open) return;
-            if (NVL.reduceMotion) { finishClose(d); return; }
-            d.classList.add('closing');
-            setTimeout(function () { finishClose(d); }, 160);
-        }
-
-        document.addEventListener('click', function (e) {
-            var opener = e.target.closest ? e.target.closest('[data-open]') : null;
-            if (opener) { openDialog(NVL.$(opener.getAttribute('data-open'))); return; }
-            var closer = e.target.closest ? e.target.closest('[data-close]') : null;
-            if (closer) { closeDialog(closer.closest('dialog')); return; }
-            if (e.target.tagName === 'DIALOG' && e.target.classList.contains('rl-dialog')) closeDialog(e.target);
-        });
-
-        document.querySelectorAll('dialog.rl-dialog').forEach(function (d) {
-            d.addEventListener('cancel', function (e) { e.preventDefault(); closeDialog(d); });
-        });
-
-        /* Công tắc quyền: đếm và bật/tắt toàn bộ */
-        document.querySelectorAll('dialog.rl-dialog').forEach(function (d) {
-            var boxes = Array.prototype.slice.call(d.querySelectorAll('.rl-perm input'));
-            var totalEl = d.querySelector('.picked-t');
-            if (totalEl) totalEl.textContent = boxes.length;
-            var numEl = d.querySelector('.picked-n');
-
-            function count() {
-                if (numEl) numEl.textContent = boxes.filter(function (b) { return b.checked; }).length;
+            /* Chip bộ lọc đang áp dụng */
+            var host = NVL.$('chipHost');
+            var items = [];
+            var isEn = false;
+            try {
+                isEn = (document.cookie.indexOf('nvl_lang=en') !== -1 || (window.localStorage && localStorage.getItem('nvl_lang') === 'en'));
+            } catch (e) { }
+            if (fSearch && fSearch.value.trim()) items.push({ el: fSearch, text: (isEn ? 'Keyword: ' : 'Từ khoá: ') + fSearch.value.trim() });
+            if (fDept && fDept.value) items.push({ el: fDept, text: fDept.options[fDept.selectedIndex].text });
+            if (fYear && fYear.value && fYear.value.trim()) {
+                var prefix = isEn ? 'School year ' : 'Năm học ';
+                var yText = (fYear.tagName === 'SELECT') ? (prefix + fYear.options[fYear.selectedIndex].text) : (prefix + fYear.value.trim());
+                items.push({ el: fYear, text: yText });
             }
-            d.__count = count;
+            if (fSem && fSem.value) items.push({ el: fSem, text: fSem.options[fSem.selectedIndex].text });
+            if (fFav && fFav.value) items.push({ el: fFav, text: fFav.options[fFav.selectedIndex].text });
 
-            var btnAll = d.querySelector('[data-all]');
-            if (btnAll) btnAll.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = true; }); count(); });
-            var btnNone = d.querySelector('[data-none]');
-            if (btnNone) btnNone.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); count(); });
-
-            boxes.forEach(function (b) { b.addEventListener('change', count); });
-            count();
-        });
-
-        /* Mã vai trò: tự động bỏ dấu tiếng Việt, viết hoa và đổi khoảng trắng thành gạch dưới */
-        var code = NVL.$('roleCode');
-        if (code) {
-            function sanitizeCode() {
-                var raw = code.value || '';
-                var cleaned = NVL.norm(raw)
-                    .toUpperCase()
-                    .replace(/[^A-Z0-9_]/g, '_')
-                    .replace(/_+/g, '_');
-                if (cleaned !== raw) {
-                    var pos = code.selectionStart;
-                    code.value = cleaned;
-                    if (pos !== null) {
-                        try { code.setSelectionRange(pos, pos); } catch (e) {}
-                    }
-                }
+            if (host && items.length) {
+                items.forEach(function (it) {
+                    var chip = document.createElement('span');
+                    chip.className = 'ad-chip';
+                    var label = document.createElement('span');
+                    label.textContent = it.text;
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('aria-label', (isEn ? 'Remove filter ' : 'Bỏ bộ lọc ') + it.text);
+                    btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+                    btn.addEventListener('click', function () { it.el.value = ''; submitForm(); });
+                    chip.appendChild(label);
+                    chip.appendChild(btn);
+                    host.appendChild(chip);
+                });
+                var bar = NVL.$('activeBar');
+                if (bar) bar.classList.add('show');
             }
-            code.addEventListener('input', sanitizeCode);
-            code.addEventListener('blur', function () {
-                var v = NVL.norm(code.value).toUpperCase().replace(/[^A-Z0-9_]/g, '_').replace(/^_+|_+$/g, '');
-                code.value = v;
+
+            if (fDept) fDept.addEventListener('change', submitForm);
+            if (fYear) fYear.addEventListener('change', submitForm);
+            if (fSem) fSem.addEventListener('change', submitForm);
+            if (fFav) fFav.addEventListener('change', submitForm);
+            if (form) {
+                form.addEventListener('submit', function () {
+                    root.classList.add('is-loading');
+                    var pb = NVL.$('navProgress'); if (pb) pb.classList.add('run');
+                });
+            }
+        };
+
+        /* ==========================================================================
+           MODULE 5: ADMIN USERS MANAGEMENT (.usr)
+           ========================================================================== */
+        NVL.initAdminUsers = function () {
+            var root = NVL.$('usrRoot');
+            if (!root) return;
+
+            var rows = NVL.setupRowDelays('#usTable tbody tr');
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () { root.classList.add('is-ready'); });
             });
-        }
 
-        /* Gửi biểu mẫu: chống bấm đúp và ngăn chặn treo "Đang lưu..." khi validation lỗi */
-        document.querySelectorAll('form.role-form').forEach(function (f) {
-            var btn = f.querySelector('button[type="submit"]');
-            if (btn && !btn.dataset.originalText) {
-                btn.dataset.originalText = btn.textContent.trim();
+            NVL.setupAvatars('.us-person', '.us-avatar', '.nm');
+            NVL.setupRowClicks(rows, 'a[href].us-btn');
+
+            /* Duyệt nhanh tài khoản */
+            document.querySelectorAll('.approve-form').forEach(function (f) {
+                f.addEventListener('submit', function (e) {
+                    if (f.__busy) { e.preventDefault(); return; }
+                    f.__busy = true;
+                    var b = f.querySelector('button');
+                    if (b) {
+                        var sp = b.querySelector('span');
+                        if (sp) sp.textContent = 'Đang duyệt...';
+                        setTimeout(function () { b.disabled = true; }, 0);
+                    }
+                });
+            });
+
+            var form = NVL.$('filterForm');
+            var fSearch = NVL.$('fSearch'), fDept = NVL.$('fDept'), fCampus = NVL.$('fCampus');
+            var usShown = NVL.$('usShown');
+            var usNoMatch = NVL.$('usNoMatch');
+
+            function submitForm() {
+                root.classList.add('is-loading');
+                var pb = NVL.$('navProgress'); if (pb) pb.classList.add('run');
+                form.submit();
             }
 
-            f.addEventListener('submit', function (e) {
-                // Tự động chuẩn hoá mã vai trò trước khi kiểm tra validation
-                var codeEl = f.querySelector('#roleCode');
-                if (codeEl && codeEl.value) {
-                    codeEl.value = NVL.norm(codeEl.value).toUpperCase().replace(/[^A-Z0-9_]/g, '_').replace(/^_+|_+$/g, '');
+                // Khôi phục vị trí con trỏ nếu vừa tìm kiếm tự động
+                if (fSearch && sessionStorage.getItem('keepUserSearchFocus') === 'true') {
+                    sessionStorage.removeItem('keepUserSearchFocus');
+                    fSearch.focus();
+                    var len = fSearch.value.length;
+                    fSearch.setSelectionRange(len, len);
                 }
 
-                if (e.defaultPrevented) return;
-                if (f.__busy) { e.preventDefault(); return; }
+                // ================= Tìm kiếm giáo viên toàn hệ thống (Server-side Search & Debounce) =================
+                if (fSearch) {
+                    var userSearchTimer = null;
+                    var lastUserQuery = fSearch.value.trim();
 
-                // Kiểm tra sau khi tất cả các listener validation (như form-validation.js) chạy xong
-                setTimeout(function () {
-                    if (e.defaultPrevented) {
+                    fSearch.addEventListener('input', function () {
+                        clearTimeout(userSearchTimer);
+                        var currentVal = fSearch.value.trim();
+                        // Tự động tìm kiếm toàn hệ thống sau 500ms khi người dùng ngừng gõ
+                        userSearchTimer = setTimeout(function () {
+                            if (currentVal !== lastUserQuery) {
+                                sessionStorage.setItem('keepUserSearchFocus', 'true');
+                                submitForm();
+                            }
+                        }, 500);
+                    });
+
+                    fSearch.addEventListener('keydown', function (e) {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                clearTimeout(userSearchTimer);
+                                submitForm();
+                            } else if (e.key === 'Escape') {
+                                fSearch.value = '';
+                                clearTimeout(userSearchTimer);
+                                submitForm();
+                            }
+                        });
+                }
+
+                var host = NVL.$('chipHost');
+                var items = [];
+                if (fSearch && fSearch.value.trim()) items.push({ el: fSearch, text: 'Từ khoá: ' + fSearch.value.trim() });
+                if (fDept && fDept.value) items.push({ el: fDept, text: fDept.options[fDept.selectedIndex].text });
+                if (fCampus && fCampus.value) items.push({ el: fCampus, text: fCampus.options[fCampus.selectedIndex].text });
+
+                if (host && items.length) {
+                    items.forEach(function (it) {
+                        var chip = document.createElement('span');
+                        chip.className = 'us-chip';
+                        var label = document.createElement('span');
+                        label.textContent = it.text;
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.setAttribute('aria-label', 'Bỏ bộ lọc ' + it.text);
+                        btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+                        btn.addEventListener('click', function () { it.el.value = ''; submitForm(); });
+                        chip.appendChild(label);
+                        chip.appendChild(btn);
+                        host.appendChild(chip);
+                    });
+                    var bar = NVL.$('activeBar');
+                    if (bar) bar.classList.add('show');
+                }
+
+                if (fDept) fDept.addEventListener('change', submitForm);
+                if (fCampus) fCampus.addEventListener('change', submitForm);
+                if (form) {
+                    form.addEventListener('submit', function () {
+                        root.classList.add('is-loading');
+                        var pb = NVL.$('navProgress'); if (pb) pb.classList.add('run');
+                    });
+                }
+            };
+
+            /* ==========================================================================
+               MODULE 6: ADMIN ROLES & PERMISSIONS (.rol)
+               ========================================================================== */
+            NVL.initAdminRoles = function () {
+                var root = NVL.$('rolRoot');
+                if (!root) return;
+
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () { root.classList.add('is-ready'); });
+                });
+
+                /* Thu gọn danh sách quyền trên thẻ */
+                var LIMIT = 6;
+                document.querySelectorAll('[data-perms]').forEach(function (box) {
+                    var tags = Array.prototype.slice.call(box.querySelectorAll('.rl-tag'));
+                    if (tags.length <= LIMIT) return;
+                    tags.slice(LIMIT).forEach(function (t) { t.classList.add('hide'); });
+                    var more = document.createElement('button');
+                    more.type = 'button';
+                    more.className = 'rl-more';
+                    var extra = tags.length - LIMIT;
+                    more.textContent = '+' + extra + ' quyền khác';
+                    var open = false;
+                    more.addEventListener('click', function () {
+                        open = !open;
+                        tags.slice(LIMIT).forEach(function (t) { t.classList.toggle('hide', !open); });
+                        more.textContent = open ? 'Thu gọn' : '+' + extra + ' quyền khác';
+                    });
+                    box.appendChild(more);
+                });
+
+                /* Tìm kiếm vai trò */
+                var cards = Array.prototype.slice.call(document.querySelectorAll('#roleGrid .rl-card'));
+                var rs = NVL.$('roleSearch');
+                if (rs && cards.length) {
+                    cards.forEach(function (c) {
+                        var nameText = c.querySelector('.rl-name') ? c.querySelector('.rl-name').textContent : '';
+                        var codeText = c.querySelector('.rl-code') ? c.querySelector('.rl-code').textContent : '';
+                        c.__text = NVL.norm(nameText + ' ' + codeText);
+                    });
+                    var shownEl = NVL.$('roleShown');
+                    var noMatch = NVL.$('roleNoMatch');
+
+                    function applyRoles() {
+                        var q = NVL.norm(rs.value.trim());
+                        var n = 0;
+                        cards.forEach(function (c) {
+                            var ok = !q || c.__text.indexOf(q) !== -1;
+                            c.style.display = ok ? '' : 'none';
+                            c.classList.remove('reveal');
+                            if (ok) n++;
+                        });
+                        if (shownEl) shownEl.textContent = n;
+                        if (noMatch) noMatch.classList.toggle('hidden', n !== 0);
+                    }
+                    rs.addEventListener('input', applyRoles);
+                    applyRoles();
+                }
+
+                /* Hộp thoại dialog modal */
+                function openDialog(d) {
+                    if (!d) return;
+                    d.classList.remove('closing');
+                    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+                    var first = d.querySelector('input[type="text"]');
+                    if (first) first.focus();
+                }
+                function finishClose(d) {
+                    d.classList.remove('closing');
+                    if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
+                    var f = d.querySelector('form');
+                    if (f && !f.__busy) { f.reset(); if (d.__count) d.__count(); }
+                }
+                function closeDialog(d) {
+                    if (!d || !d.open) return;
+                    if (NVL.reduceMotion) { finishClose(d); return; }
+                    d.classList.add('closing');
+                    setTimeout(function () { finishClose(d); }, 160);
+                }
+
+                document.addEventListener('click', function (e) {
+                    var opener = e.target.closest ? e.target.closest('[data-open]') : null;
+                    if (opener) { openDialog(NVL.$(opener.getAttribute('data-open'))); return; }
+                    var closer = e.target.closest ? e.target.closest('[data-close]') : null;
+                    if (closer) { closeDialog(closer.closest('dialog')); return; }
+                    if (e.target.tagName === 'DIALOG' && e.target.classList.contains('rl-dialog')) closeDialog(e.target);
+                });
+
+                document.querySelectorAll('dialog.rl-dialog').forEach(function (d) {
+                    d.addEventListener('cancel', function (e) { e.preventDefault(); closeDialog(d); });
+                });
+
+                /* Công tắc quyền: đếm và bật/tắt toàn bộ */
+                document.querySelectorAll('dialog.rl-dialog').forEach(function (d) {
+                    var boxes = Array.prototype.slice.call(d.querySelectorAll('.rl-perm input'));
+                    var totalEl = d.querySelector('.picked-t');
+                    if (totalEl) totalEl.textContent = boxes.length;
+                    var numEl = d.querySelector('.picked-n');
+
+                    function count() {
+                        if (numEl) numEl.textContent = boxes.filter(function (b) { return b.checked; }).length;
+                    }
+                    d.__count = count;
+
+                    var btnAll = d.querySelector('[data-all]');
+                    if (btnAll) btnAll.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = true; }); count(); });
+                    var btnNone = d.querySelector('[data-none]');
+                    if (btnNone) btnNone.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); count(); });
+
+                    boxes.forEach(function (b) { b.addEventListener('change', count); });
+                    count();
+                });
+
+                /* Mã vai trò: tự động bỏ dấu tiếng Việt, viết hoa và đổi khoảng trắng thành gạch dưới */
+                var code = NVL.$('roleCode');
+                if (code) {
+                    function sanitizeCode() {
+                        var raw = code.value || '';
+                        var cleaned = NVL.norm(raw)
+                            .toUpperCase()
+                            .replace(/[^A-Z0-9_]/g, '_')
+                            .replace(/_+/g, '_');
+                        if (cleaned !== raw) {
+                            var pos = code.selectionStart;
+                            code.value = cleaned;
+                            if (pos !== null) {
+                                try { code.setSelectionRange(pos, pos); } catch (e) { }
+                            }
+                        }
+                    }
+                    code.addEventListener('input', sanitizeCode);
+                    code.addEventListener('blur', function () {
+                        var v = NVL.norm(code.value).toUpperCase().replace(/[^A-Z0-9_]/g, '_').replace(/^_+|_+$/g, '');
+                        code.value = v;
+                    });
+                }
+
+                /* Gửi biểu mẫu: chống bấm đúp và ngăn chặn treo "Đang lưu..." khi validation lỗi */
+                document.querySelectorAll('form.role-form').forEach(function (f) {
+                    var btn = f.querySelector('button[type="submit"]');
+                    if (btn && !btn.dataset.originalText) {
+                        btn.dataset.originalText = btn.textContent.trim();
+                    }
+
+                    f.addEventListener('submit', function (e) {
+                        // Tự động chuẩn hoá mã vai trò trước khi kiểm tra validation
+                        var codeEl = f.querySelector('#roleCode');
+                        if (codeEl && codeEl.value) {
+                            codeEl.value = NVL.norm(codeEl.value).toUpperCase().replace(/[^A-Z0-9_]/g, '_').replace(/^_+|_+$/g, '');
+                        }
+
+                        if (e.defaultPrevented) return;
+                        if (f.__busy) { e.preventDefault(); return; }
+
+                        // Kiểm tra sau khi tất cả các listener validation (như form-validation.js) chạy xong
+                        setTimeout(function () {
+                            if (e.defaultPrevented) {
+                                f.__busy = false;
+                                if (btn) {
+                                    btn.disabled = false;
+                                    btn.textContent = btn.dataset.originalText || (f.getAttribute('action') === '/admin/roles' ? 'Tạo vai trò' : 'Lưu');
+                                }
+                                var pb = NVL.$('navProgress'); if (pb) pb.classList.remove('run');
+                                return;
+                            }
+                            f.__busy = true;
+                            if (btn) {
+                                btn.textContent = 'Đang lưu...';
+                                btn.disabled = true;
+                            }
+                            var pb = NVL.$('navProgress'); if (pb) pb.classList.add('run');
+                        }, 0);
+                    });
+                });
+
+                window.addEventListener('pageshow', function (e) {
+                    if (!e.persisted) return;
+                    document.querySelectorAll('form.role-form').forEach(function (f) {
                         f.__busy = false;
+                        var btn = f.querySelector('button[type="submit"]');
                         if (btn) {
                             btn.disabled = false;
-                            btn.textContent = btn.dataset.originalText || (f.getAttribute('action') === '/admin/roles' ? 'Tạo vai trò' : 'Lưu');
+                            btn.textContent = btn.dataset.originalText || (f.getAttribute('action') === '/admin/roles' ? 'Tạo vai trò' : 'Lưu thay đổi');
                         }
-                        var pb = NVL.$('navProgress'); if (pb) pb.classList.remove('run');
+                    });
+                });
+            };
+
+            /**
+             * Hỗ trợ tự động tính toán và hiển thị số tiết học 
+             * Khoảng tiết: Từ tiết ... Đến tiết ...
+             */
+            NVL.setupPeriodHelper = function (startId, endId, boxId, textId) {
+                var startEl = NVL.$(startId);
+                var endEl = NVL.$(endId);
+                var boxEl = NVL.$(boxId);
+                var textEl = NVL.$(textId);
+                if (!startEl || !endEl || !boxEl || !textEl) return;
+
+                function update() {
+                    var sVal = (startEl.value || '').trim();
+                    var eVal = (endEl.value || '').trim();
+
+                    if (!sVal && !eVal) {
+                        boxEl.style.display = 'none';
+                        endEl.setCustomValidity('');
                         return;
                     }
-                    f.__busy = true;
-                    if (btn) {
-                        btn.textContent = 'Đang lưu...';
-                        btn.disabled = true;
+
+                    var s = parseInt(sVal, 10);
+                    var e = parseInt(eVal, 10);
+
+                    boxEl.style.display = 'flex';
+
+                    if (!isNaN(s) && isNaN(e)) {
+                        // Giáo án 1 tiết
+                        boxEl.style.background = '#f0fdf4';
+                        boxEl.style.borderColor = '#bbf7d0';
+                        boxEl.style.color = '#15803d';
+                        textEl.innerHTML = '<strong>Giáo án 1 tiết:</strong> Tiết ' + s + ' (1 tiết)';
+                        endEl.setCustomValidity('');
+                    } else if (!isNaN(s) && !isNaN(e)) {
+                        if (e < s) {
+                            boxEl.style.background = '#fef2f2';
+                            boxEl.style.borderColor = '#fecaca';
+                            boxEl.style.color = '#b91c1c';
+                            textEl.innerHTML = '<strong>Lỗi:</strong> Đến tiết (' + e + ') không được nhỏ hơn Từ tiết (' + s + ').';
+                            endEl.setCustomValidity('Đến tiết phải lớn hơn hoặc bằng Từ tiết.');
+                        } else if (e === s) {
+                            boxEl.style.background = '#f0fdf4';
+                            boxEl.style.borderColor = '#bbf7d0';
+                            boxEl.style.color = '#15803d';
+                            textEl.innerHTML = '<strong>Giáo án 1 tiết:</strong> Tiết ' + s + ' (1 tiết)';
+                            endEl.setCustomValidity('');
+                        } else {
+                            var count = e - s + 1;
+                            boxEl.style.background = '#eff6ff';
+                            boxEl.style.borderColor = '#bfdbfe';
+                            boxEl.style.color = '#1e40af';
+                            textEl.innerHTML = '<strong>Giáo án ' + count + ' tiết:</strong> Tiết ' + s + ' – ' + e + ' (' + count + ' tiết)';
+                            endEl.setCustomValidity('');
+                        }
+                    } else if (isNaN(s) && !isNaN(e)) {
+                        boxEl.style.background = '#fffbeb';
+                        boxEl.style.borderColor = '#fde68a';
+                        boxEl.style.color = '#b45309';
+                        textEl.innerHTML = 'Vui lòng nhập <strong>Từ tiết</strong> trước khi nhập Đến tiết.';
+                        endEl.setCustomValidity('');
                     }
-                    var pb = NVL.$('navProgress'); if (pb) pb.classList.add('run');
-                }, 0);
-            });
-        });
-
-        window.addEventListener('pageshow', function (e) {
-            if (!e.persisted) return;
-            document.querySelectorAll('form.role-form').forEach(function (f) {
-                f.__busy = false;
-                var btn = f.querySelector('button[type="submit"]');
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = btn.dataset.originalText || (f.getAttribute('action') === '/admin/roles' ? 'Tạo vai trò' : 'Lưu thay đổi');
                 }
-            });
-        });
-    };
 
-    /**
-     * Hỗ trợ tự động tính toán và hiển thị số tiết học 
-     * Khoảng tiết: Từ tiết ... Đến tiết ...
-     */
-    NVL.setupPeriodHelper = function (startId, endId, boxId, textId) {
-        var startEl = NVL.$(startId);
-        var endEl = NVL.$(endId);
-        var boxEl = NVL.$(boxId);
-        var textEl = NVL.$(textId);
-        if (!startEl || !endEl || !boxEl || !textEl) return;
+                startEl.addEventListener('input', update);
+                endEl.addEventListener('input', update);
+                startEl.addEventListener('change', update);
+                endEl.addEventListener('change', update);
+                update();
+            };
 
-        function update() {
-            var sVal = (startEl.value || '').trim();
-            var eVal = (endEl.value || '').trim();
+            /* ==========================================================================
+               AUTO INITIALIZATION
+               ========================================================================== */
+            NVL.autoInit = function () {
+                try { NVL.setupPageTransitions(); } catch (e) { console.warn(e); }
+                try { NVL.setupPeriodHelper('startPeriod', 'endPeriod', 'periodHelperBox', 'periodHelperText'); } catch (e) { console.warn(e); }
+                try { NVL.setupPeriodHelper('startPeriod', 'endPeriod', 'periodHelperBoxEdit', 'periodHelperTextEdit'); } catch (e) { console.warn(e); }
+                try { if (NVL.$('uplRoot')) NVL.initPlanUpload(); } catch (e) { console.warn(e); }
+                try { if (NVL.$('plansRoot')) NVL.initPlanList(); } catch (e) { console.warn(e); }
+                try { if (NVL.$('admRoot')) NVL.initAdminPlans(); } catch (e) { console.warn(e); }
+                try { if (NVL.$('usrRoot')) NVL.initAdminUsers(); } catch (e) { console.warn(e); }
+                try { if (NVL.$('rolRoot')) NVL.initAdminRoles(); } catch (e) { console.warn(e); }
 
-            if (!sVal && !eVal) {
-                boxEl.style.display = 'none';
-                endEl.setCustomValidity('');
-                return;
+                /* Đảm bảo toàn bộ container luôn hiển thị, chống hiện tượng màn hình trắng nếu có lỗi bất kỳ */
+                setTimeout(function () {
+                    var roots = document.querySelectorAll('.dash, .upl, .plans, .adm, .usr, .rol');
+                    roots.forEach(function (r) {
+                        if (!r.classList.contains('is-ready')) {
+                            r.classList.add('is-ready');
+                        }
+                    });
+                }, 150);
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', NVL.autoInit);
+            } else {
+                NVL.autoInit();
             }
 
-            var s = parseInt(sVal, 10);
-            var e = parseInt(eVal, 10);
-
-            boxEl.style.display = 'flex';
-
-            if (!isNaN(s) && isNaN(e)) {
-                // Giáo án 1 tiết
-                boxEl.style.background = '#f0fdf4';
-                boxEl.style.borderColor = '#bbf7d0';
-                boxEl.style.color = '#15803d';
-                textEl.innerHTML = '<strong>Giáo án 1 tiết:</strong> Tiết ' + s + ' (1 tiết)';
-                endEl.setCustomValidity('');
-            } else if (!isNaN(s) && !isNaN(e)) {
-                if (e < s) {
-                    boxEl.style.background = '#fef2f2';
-                    boxEl.style.borderColor = '#fecaca';
-                    boxEl.style.color = '#b91c1c';
-                    textEl.innerHTML = '<strong>Lỗi:</strong> Đến tiết (' + e + ') không được nhỏ hơn Từ tiết (' + s + ').';
-                    endEl.setCustomValidity('Đến tiết phải lớn hơn hoặc bằng Từ tiết.');
-                } else if (e === s) {
-                    boxEl.style.background = '#f0fdf4';
-                    boxEl.style.borderColor = '#bbf7d0';
-                    boxEl.style.color = '#15803d';
-                    textEl.innerHTML = '<strong>Giáo án 1 tiết:</strong> Tiết ' + s + ' (1 tiết)';
-                    endEl.setCustomValidity('');
-                } else {
-                    var count = e - s + 1;
-                    boxEl.style.background = '#eff6ff';
-                    boxEl.style.borderColor = '#bfdbfe';
-                    boxEl.style.color = '#1e40af';
-                    textEl.innerHTML = '<strong>Giáo án ' + count + ' tiết:</strong> Tiết ' + s + ' – ' + e + ' (' + count + ' tiết)';
-                    endEl.setCustomValidity('');
-                }
-            } else if (isNaN(s) && !isNaN(e)) {
-                boxEl.style.background = '#fffbeb';
-                boxEl.style.borderColor = '#fde68a';
-                boxEl.style.color = '#b45309';
-                textEl.innerHTML = 'Vui lòng nhập <strong>Từ tiết</strong> trước khi nhập Đến tiết.';
-                endEl.setCustomValidity('');
-            }
-        }
-
-        startEl.addEventListener('input', update);
-        endEl.addEventListener('input', update);
-        startEl.addEventListener('change', update);
-        endEl.addEventListener('change', update);
-        update();
-    };
-
-    /* ==========================================================================
-       AUTO INITIALIZATION
-       ========================================================================== */
-    NVL.autoInit = function () {
-        try { NVL.setupPageTransitions(); } catch (e) { console.warn(e); }
-        try { NVL.setupPeriodHelper('startPeriod', 'endPeriod', 'periodHelperBox', 'periodHelperText'); } catch (e) { console.warn(e); }
-        try { NVL.setupPeriodHelper('startPeriod', 'endPeriod', 'periodHelperBoxEdit', 'periodHelperTextEdit'); } catch (e) { console.warn(e); }
-        try { if (NVL.$('uplRoot')) NVL.initPlanUpload(); } catch (e) { console.warn(e); }
-        try { if (NVL.$('plansRoot')) NVL.initPlanList(); } catch (e) { console.warn(e); }
-        try { if (NVL.$('admRoot')) NVL.initAdminPlans(); } catch (e) { console.warn(e); }
-        try { if (NVL.$('usrRoot')) NVL.initAdminUsers(); } catch (e) { console.warn(e); }
-        try { if (NVL.$('rolRoot')) NVL.initAdminRoles(); } catch (e) { console.warn(e); }
-
-        /* Đảm bảo toàn bộ container luôn hiển thị, chống hiện tượng màn hình trắng nếu có lỗi bất kỳ */
-        setTimeout(function () {
-            var roots = document.querySelectorAll('.dash, .upl, .plans, .adm, .usr, .rol');
-            roots.forEach(function (r) {
-                if (!r.classList.contains('is-ready')) {
-                    r.classList.add('is-ready');
-                }
-            });
-        }, 150);
-    };
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', NVL.autoInit);
-    } else {
-        NVL.autoInit();
-    }
-
-})(window);
+        }) (window);

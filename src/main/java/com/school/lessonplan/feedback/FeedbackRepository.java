@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
@@ -15,6 +16,10 @@ public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
     List<Feedback> findBySenderEmailIgnoreCaseOrderByCreatedAtDesc(String senderEmail);
 
     long countByStatus(FeedbackStatus status);
+
+    List<Feedback> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    List<Feedback> findByStatusInOrderByCreatedAtDesc(Collection<FeedbackStatus> statuses, Pageable pageable);
 
     @Query("SELECT f FROM Feedback f WHERE " +
            "(:status IS NULL OR f.status = :status) AND " +

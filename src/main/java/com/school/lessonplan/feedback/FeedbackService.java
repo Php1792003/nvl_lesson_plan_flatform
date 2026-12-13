@@ -147,6 +147,23 @@ public class FeedbackService {
     }
 
     @Transactional
+    public Feedback applyAiClassification(Long feedbackId, FeedbackCategory category, FeedbackPriority priority, Long adminUserId) {
+        Feedback feedback = getFeedbackById(feedbackId);
+        if (category != null) {
+            feedback.setCategory(category);
+        }
+        if (priority != null) {
+            feedback.setPriority(priority);
+        }
+        Feedback saved = feedbackRepository.save(feedback);
+        auditService.log("FEEDBACK_AI_CLASSIFY", "FEEDBACK", saved.getId(),
+                "Áp dụng phân loại AI cho góp ý #" + saved.getId()
+                        + ": " + saved.getCategory().getDisplayName()
+                        + " / " + saved.getPriority().getDisplayName());
+        return saved;
+    }
+
+    @Transactional
     public void deleteFeedback(Long feedbackId, Long adminUserId) {
         Feedback feedback = getFeedbackById(feedbackId);
         feedbackRepository.delete(feedback);

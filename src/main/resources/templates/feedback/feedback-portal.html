@@ -38,65 +38,102 @@
         </div>
 
         <!-- SECTION 1: FORM GỬI GÓP Ý MỚI -->
-        <div id="sectionNewFeedback" class="content-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 16px); padding: 32px; box-shadow: var(--shadow-sm);">
-            <div style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
-                <h2 style="font-size: 18px; font-weight: 700; color: var(--dark); margin: 0 0 6px;">Soạn ý kiến đóng góp</h2>
-                <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Vui lòng điền thông tin chi tiết để Ban Giám Hiệu nắm bắt và giải quyết nhanh nhất.</p>
-            </div>
-
+        <div id="sectionNewFeedback" class="pro-form-card">
             <form th:action="@{/feedback}" th:object="${feedbackForm}" method="post" data-validate novalidate>
-                <div class="form-grid" style="margin-bottom: 20px;">
-                    <div class="form-group" th:classappend="${#fields.hasErrors('category')} ? 'has-error'">
-                        <label class="form-label" for="category">Phân loại vấn đề <span class="req">*</span></label>
-                        <select id="category" th:field="*{category}" class="form-select" required>
-                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"></option>
-                        </select>
-                        <p class="field-error" id="category-error" role="alert" th:if="${#fields.hasErrors('category')}" th:text="${#fields.errors('category')[0]}"></p>
+                <div class="pro-form-sec">
+                    <div class="pro-form-sec-head" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: flex-start; gap: 13px;">
+                            <span class="pro-sec-num">1</span>
+                            <div>
+                                <h3 class="pro-sec-title">Phân loại &amp; Nội dung góp ý</h3>
+                                <p class="pro-sec-desc">Vui lòng mô tả cụ thể để Ban Giám Hiệu nắm bắt và giải quyết nhanh nhất.</p>
+                            </div>
+                        </div>
+                        <span class="pro-req-legend"><span class="req">*</span> Thông tin bắt buộc</span>
                     </div>
 
-                    <div class="form-group" th:classappend="${#fields.hasErrors('priority')} ? 'has-error'">
-                        <label class="form-label" for="priority">Mức độ ưu tiên <span class="req">*</span></label>
-                        <select id="priority" th:field="*{priority}" class="form-select" required>
-                            <option th:each="pri : ${priorities}" th:value="${pri}" th:text="${pri.displayName}"></option>
-                        </select>
-                        <p class="field-error" id="priority-error" role="alert" th:if="${#fields.hasErrors('priority')}" th:text="${#fields.errors('priority')[0]}"></p>
+                    <div class="form-grid">
+                        <div class="form-group" th:classappend="${#fields.hasErrors('category')} ? 'has-error'">
+                            <label class="form-label" for="category">
+                                <span class="form-label-main">Phân loại vấn đề <span class="req">*</span></span>
+                            </label>
+                            <select id="category" th:field="*{category}" class="form-select" required
+                                    data-msg-required="Vui lòng chọn phân loại vấn đề.">
+                                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"></option>
+                            </select>
+                            <p class="field-error" id="category-error" role="alert" th:if="${#fields.hasErrors('category')}" th:text="${#fields.errors('category')[0]}"></p>
+                        </div>
+
+                        <div class="form-group" th:classappend="${#fields.hasErrors('priority')} ? 'has-error'">
+                            <label class="form-label" for="priority">
+                                <span class="form-label-main">Mức độ ưu tiên <span class="req">*</span></span>
+                            </label>
+                            <select id="priority" th:field="*{priority}" class="form-select" required
+                                    data-msg-required="Vui lòng chọn mức độ ưu tiên.">
+                                <option th:each="pri : ${priorities}" th:value="${pri}" th:text="${pri.displayName}"></option>
+                            </select>
+                            <p class="field-error" id="priority-error" role="alert" th:if="${#fields.hasErrors('priority')}" th:text="${#fields.errors('priority')[0]}"></p>
+                        </div>
+                    </div>
+
+                    <div class="form-group" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
+                        <label class="form-label" for="title">
+                            <span class="form-label-main">Tiêu đề ý kiến / Sự cố <span class="req">*</span></span>
+                        </label>
+                        <input type="text" id="title" th:field="*{title}" class="form-control"
+                               placeholder="Tóm tắt ngắn gọn vấn đề (VD: Lỗi tải tệp Word giáo án môn Toán khối 7...)"
+                               maxlength="250" data-counter="true" required
+                               data-msg-required="Vui lòng nhập tiêu đề góp ý."
+                               th:attr="aria-invalid=${#fields.hasErrors('title')},aria-describedby='title-error'">
+                        <p class="field-error" id="title-error" role="alert" th:if="${#fields.hasErrors('title')}" th:text="${#fields.errors('title')[0]}"></p>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;" th:classappend="${#fields.hasErrors('content')} ? 'has-error'">
+                        <label class="form-label" for="content">
+                            <span class="form-label-main">Nội dung chi tiết <span class="req">*</span></span>
+                        </label>
+                        <textarea id="content" th:field="*{content}" class="form-control" rows="6" maxlength="3000"
+                                  placeholder="Mô tả cụ thể nội dung ý kiến, các bước dẫn tới sự cố hoặc đề xuất cải tiến của Thầy/Cô..." required
+                                  data-minlength="10" data-msg-required="Vui lòng nhập nội dung chi tiết."
+                                  data-msg-minlength="Nội dung cần tối thiểu 10 ký tự."
+                                  th:attr="aria-invalid=${#fields.hasErrors('content')},aria-describedby='content-error'"></textarea>
+                        <p class="field-error" id="content-error" role="alert" th:if="${#fields.hasErrors('content')}" th:text="${#fields.errors('content')[0]}"></p>
                     </div>
                 </div>
 
-                <div class="form-group" style="margin-bottom: 20px;" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
-                    <label class="form-label" for="title">Tiêu đề ý kiến / Sự cố <span class="req">*</span></label>
-                    <input type="text" id="title" th:field="*{title}" class="form-control" placeholder="Tóm tắt ngắn gọn vấn đề (ví dụ: Lỗi tải tệp Word giáo án môn Toán khối 7...)" maxlength="250" required
-                           data-msg-required="Vui lòng nhập tiêu đề góp ý.">
-                    <p class="field-error" id="title-error" role="alert" th:if="${#fields.hasErrors('title')}" th:text="${#fields.errors('title')[0]}"></p>
-                </div>
-
-                <div class="form-group" style="margin-bottom: 20px;" th:classappend="${#fields.hasErrors('content')} ? 'has-error'">
-                    <label class="form-label" for="content">Nội dung chi tiết <span class="req">*</span></label>
-                    <textarea id="content" th:field="*{content}" class="form-control" rows="6" placeholder="Mô tả cụ thể nội dung ý kiến, các bước dẫn tới sự cố, hoặc đề xuất cải tiến của Thầy/Cô..." required
-                              data-minlength="10" data-msg-required="Vui lòng nhập nội dung chi tiết." data-msg-minlength="Nội dung cần tối thiểu 10 ký tự."></textarea>
-                    <p class="field-error" id="content-error" role="alert" th:if="${#fields.hasErrors('content')}" th:text="${#fields.errors('content')[0]}"></p>
-                </div>
-
-                <div class="form-grid" style="margin-bottom: 24px;">
-                    <div class="form-group">
-                        <label class="form-label" for="senderName">Họ và tên Thầy/Cô</label>
-                        <input type="text" id="senderName" th:field="*{senderName}" class="form-control" readonly style="background-color: var(--surface-alt); cursor: not-allowed;">
+                <div class="pro-form-sec">
+                    <div class="pro-form-sec-head">
+                        <span class="pro-sec-num">2</span>
+                        <div>
+                            <h3 class="pro-sec-title">Thông tin người gửi</h3>
+                            <p class="pro-sec-desc">Tự động điền từ hồ sơ giáo viên đang đăng nhập để Ban Giám Hiệu phản hồi chính xác.</p>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label" for="senderEmail">Email liên hệ</label>
-                        <input type="email" id="senderEmail" th:field="*{senderEmail}" class="form-control" readonly style="background-color: var(--surface-alt); cursor: not-allowed;">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="departmentName">Tổ bộ môn</label>
-                        <input type="text" id="departmentName" th:field="*{departmentName}" class="form-control" readonly style="background-color: var(--surface-alt); cursor: not-allowed;">
+
+                    <div class="form-grid-3">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="senderName">Họ và tên Thầy/Cô</label>
+                            <input type="text" id="senderName" th:field="*{senderName}" class="form-control" readonly>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="senderEmail">Email liên hệ</label>
+                            <input type="email" id="senderEmail" th:field="*{senderEmail}" class="form-control" readonly>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="departmentName">Bộ môn công tác</label>
+                            <input type="text" id="departmentName" th:field="*{departmentName}" class="form-control" readonly>
+                        </div>
                     </div>
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: 12px;">
-                    <button type="submit" class="btn btn-primary" style="padding: 10px 24px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                        <span>Gửi ý kiến đến Ban Giám Hiệu</span>
-                    </button>
+                <div class="pro-form-footer">
+                    <span style="font-size: 12.5px; color: #64748b;">Mọi ý kiến được gửi trực tiếp tới Hòm thư Ban Giám Hiệu.</span>
+                    <div class="pro-form-footer-right">
+                        <button type="submit" class="btn btn-primary" style="padding: 10px 22px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                            <span>Gửi ý kiến đến Ban Giám Hiệu</span>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>

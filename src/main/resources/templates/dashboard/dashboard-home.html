@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/layout-base :: layout('Tổng quan', ~{::contentBlock})}">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout-base :: layout('Tổng quan', ~{::contentBlock})}">
 
 <body>
     <div th:fragment="contentBlock">
@@ -149,6 +149,68 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Trung tâm Trợ lý AI dành cho Ban Giám Hiệu -->
+            <section class="panel ai-hub-panel reveal" style="--i:5; margin-bottom: 20px;" sec:authorize="hasRole('ADMIN')">
+                <div class="panel-head" style="margin-bottom: 14px;">
+                    <div>
+                        <h3 class="panel-title" style="display:flex; align-items:center; gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"></path>
+                            </svg>
+                            <span>Trợ lý AI Quản trị &amp; Phân tích cấp trường</span>
+                        </h3>
+                        <div class="panel-sub">Công cụ AI hỗ trợ Ban Giám Hiệu tổng hợp giao ban, tra cứu kho giáo án mẫu và xử lý góp ý</div>
+                    </div>
+                </div>
+                <div class="ai-hub-grid">
+                    <a th:href="@{/admin/ai-reports}" class="ai-hub-card">
+                        <div class="ai-hub-icon blue">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
+                        </div>
+                        <div style="flex:1; min-width:0;">
+                            <div class="ai-hub-card-title">
+                                <span>Báo cáo Chuyên môn AI</span>
+                                <span class="ai-hub-arrow">→</span>
+                            </div>
+                            <div class="ai-hub-card-desc">Tổng hợp tự động tiến độ 5 Tổ chuyên môn, 3 hạn chế phổ biến và xuất file Word họp giao ban.</div>
+                        </div>
+                    </a>
+                    <a th:href="@{/admin/plans(aiSearch='1')}" class="ai-hub-card">
+                        <div class="ai-hub-icon amber">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </div>
+                        <div style="flex:1; min-width:0;">
+                            <div class="ai-hub-card-title">
+                                <span>Tìm kiếm Ngữ nghĩa AI</span>
+                                <span class="ai-hub-arrow">→</span>
+                            </div>
+                            <div class="ai-hub-card-desc">Hỏi bằng ngôn ngữ tự nhiên trên nội dung kho giáo án mẫu ⭐ (VD: KHTN lớp 8 tích hợp STEM).</div>
+                        </div>
+                    </a>
+                    <a th:href="@{/admin/feedbacks(aiAnalyze='1')}" class="ai-hub-card">
+                        <div class="ai-hub-icon violet">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                            </svg>
+                        </div>
+                        <div style="flex:1; min-width:0;">
+                            <div class="ai-hub-card-title">
+                                <span>AI Phân loại Hòm thư Góp ý</span>
+                                <span class="ai-hub-arrow">→</span>
+                            </div>
+                            <div class="ai-hub-card-desc">Tự động gắn nhãn, cảnh báo sự cố khẩn cấp, gom phản ánh trùng lặp và gợi ý mẫu phản hồi nhanh.</div>
+                        </div>
+                    </a>
+                </div>
+            </section>
 
             <!-- Biểu đồ -->
             <div class="panels" th:classappend="${!isAdmin} ? 'single'">

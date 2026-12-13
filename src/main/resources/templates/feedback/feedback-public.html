@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Góp ý & Báo lỗi — THCS Nguyễn Văn Linh</title>
     <link rel="icon" type="image/x-icon" th:href="@{/img/nvl_logo.png}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <script th:src="@{/js/form-validation.js}" defer></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='4.0')}">
+    <link rel="stylesheet" th:href="@{/css/ui-theme-pro.css(v='4.1')}">
+    <script th:src="@{/js/form-validation.js(v='4.1')}" defer></script>
     <script>
         (function() {
             try {
@@ -53,29 +54,29 @@
             </div>
 
             <div class="form-group" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
-                <label class="form-label" for="title">Tiêu đề ý kiến / Sự cố <span class="req">*</span></label>
-                <input type="text" id="title" th:field="*{title}" class="form-control" placeholder="Tóm tắt ngắn gọn vấn đề cần góp ý..." maxlength="250" required
+                <label class="form-label" for="title"><span class="form-label-main">Tiêu đề ý kiến / Sự cố <span class="req">*</span></span></label>
+                <input type="text" id="title" th:field="*{title}" class="form-control" placeholder="Tóm tắt ngắn gọn vấn đề cần góp ý..." maxlength="250" data-counter="true" required
                        data-msg-required="Vui lòng nhập tiêu đề góp ý.">
                 <p class="field-error" id="title-error" role="alert" th:if="${#fields.hasErrors('title')}" th:text="${#fields.errors('title')[0]}"></p>
             </div>
 
             <div class="form-group" th:classappend="${#fields.hasErrors('content')} ? 'has-error'">
-                <label class="form-label" for="content">Nội dung chi tiết <span class="req">*</span></label>
-                <textarea id="content" th:field="*{content}" class="form-control" rows="5" placeholder="Mô tả cụ thể nội dung ý kiến đóng góp hoặc sự cố Thầy/Cô gặp phải..." required
+                <label class="form-label" for="content"><span class="form-label-main">Nội dung chi tiết <span class="req">*</span></span></label>
+                <textarea id="content" th:field="*{content}" class="form-control" rows="5" maxlength="3000" placeholder="Mô tả cụ thể nội dung ý kiến đóng góp hoặc sự cố Thầy/Cô gặp phải..." required
                           data-minlength="10" data-msg-required="Vui lòng nhập nội dung chi tiết." data-msg-minlength="Nội dung cần tối thiểu 10 ký tự."></textarea>
                 <p class="field-error" id="content-error" role="alert" th:if="${#fields.hasErrors('content')}" th:text="${#fields.errors('content')[0]}"></p>
             </div>
 
             <div class="form-grid">
                 <div class="form-group" th:classappend="${#fields.hasErrors('senderName')} ? 'has-error'">
-                    <label class="form-label" for="senderName">Họ và tên Thầy/Cô <span class="req">*</span></label>
-                    <input type="text" id="senderName" th:field="*{senderName}" class="form-control" placeholder="Thầy/Cô Nguyễn Văn A" required
+                    <label class="form-label" for="senderName"><span class="form-label-main">Họ và tên Thầy/Cô <span class="req">*</span></span></label>
+                    <input type="text" id="senderName" th:field="*{senderName}" class="form-control" placeholder="Thầy/Cô Nguyễn Văn A" maxlength="200" required
                            data-msg-required="Vui lòng nhập họ tên.">
                     <p class="field-error" id="senderName-error" role="alert" th:if="${#fields.hasErrors('senderName')}" th:text="${#fields.errors('senderName')[0]}"></p>
                 </div>
                 <div class="form-group" th:classappend="${#fields.hasErrors('senderEmail')} ? 'has-error'">
-                    <label class="form-label" for="senderEmail">Email nhận phản hồi <span class="req">*</span></label>
-                    <input type="email" id="senderEmail" th:field="*{senderEmail}" class="form-control" placeholder="giaovien@school.edu.vn" required
+                    <label class="form-label" for="senderEmail"><span class="form-label-main">Email nhận phản hồi <span class="req">*</span></span></label>
+                    <input type="email" id="senderEmail" th:field="*{senderEmail}" class="form-control" placeholder="giaovien@school.edu.vn" maxlength="150" required
                            data-pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                            data-msg-required="Vui lòng nhập email."
                            data-msg-pattern="Email không hợp lệ.">
@@ -84,8 +85,8 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="departmentName">Tổ bộ môn (nếu có)</label>
-                <input type="text" id="departmentName" th:field="*{departmentName}" class="form-control" placeholder="Toán - Tin, Ngữ Văn, Tiếng Anh...">
+                <label class="form-label" for="departmentName"><span class="form-label-main">Tổ bộ môn <span class="opt">không bắt buộc</span></span></label>
+                <input type="text" id="departmentName" th:field="*{departmentName}" class="form-control" maxlength="200" placeholder="Toán - Tin, Ngữ Văn, Tiếng Anh...">
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 12px; font-weight: 600;">

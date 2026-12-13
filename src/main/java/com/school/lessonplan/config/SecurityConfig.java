@@ -81,10 +81,12 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         // Quản trị & Duyệt giáo án: Cho phép Ban Giám Hiệu và Tổ trưởng chuyên môn
                         .requestMatchers("/admin/plans", "/admin/plans/**").authenticated()
-                        // Admin routes còn lại (quản lý user, roles, audit logs, feedbacks)
+                        // Admin AI API endpoints (chỉ dành cho Ban Giám Hiệu)
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Admin routes còn lại (quản lý user, roles, audit logs, feedbacks, ai-reports)
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        // API endpoints
-                        .requestMatchers("/api/dashboard/**").authenticated()
+                        // API endpoints (Dashboard, AI semantic search, AI review...)
+                        .requestMatchers("/api/dashboard/**", "/api/ai/**").authenticated()
                         // Everything else requires authentication
                         .anyRequest().authenticated())
 

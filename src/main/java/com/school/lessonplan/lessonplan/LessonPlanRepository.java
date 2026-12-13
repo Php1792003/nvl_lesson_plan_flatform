@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
@@ -310,4 +311,132 @@ public interface LessonPlanRepository extends JpaRepository<LessonPlan, Long> {
 
     @Query("SELECT d.name, COUNT(lp) FROM LessonPlan lp JOIN lp.department d GROUP BY d.name")
     List<Object[]> countByDepartment();
+
+    /**
+     * Truy vấn giáo án kèm thông tin bộ môn và tác giả theo khoảng thời gian (cho Báo cáo chuyên môn AI)
+     */
+    @Query("""
+        SELECT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        WHERE lp.createdAt >= :start AND lp.createdAt <= :end
+        ORDER BY lp.createdAt DESC
+    """)
+    List<LessonPlan> findWithDetailsByCreatedAtBetween(
+        @Param("start") Instant start,
+        @Param("end") Instant end
+    );
+
+    /**
+     * Truy vấn giáo án kèm thông tin bộ môn và tác giả theo năm học & học kỳ (cho Báo cáo chuyên môn AI)
+     */
+    @Query("""
+        SELECT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        WHERE lp.schoolYear = :schoolYear
+          AND (:semester IS NULL OR lp.semester = :semester)
+        ORDER BY lp.createdAt DESC
+    """)
+    List<LessonPlan> findWithDetailsBySchoolYearAndSemester(
+        @Param("schoolYear") String schoolYear,
+        @Param("semester") Integer semester
+    );
+
+    /**
+     * Danh sách giáo án mẫu / yêu thích kèm bộ môn và tác giả (cho AI Semantic Search)
+     */
+    @Query("""
+        SELECT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        WHERE lp.favorite = true
+        ORDER BY lp.updatedAt DESC
+    """)
+    List<LessonPlan> findAllFavoritesWithDetails(Pageable pageable);
+
+    /**
+     * Danh sách giáo án gần đây kèm bộ môn và tác giả (cho AI Semantic Search toàn trường / BGH)
+     */
+    @Query("""
+        SELECT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        ORDER BY lp.updatedAt DESC
+    """)
+    List<LessonPlan> findRecentWithDetails(Pageable pageable);
+
+    /**
+     * Danh sách giáo án thuộc tổ chuyên môn kèm bộ môn và tác giả (cho AI Semantic Search Tổ trưởng)
+     */
+    @Query("""
+        SELECT DISTINCT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        LEFT JOIN LessonPlanShare s ON s.plan.id = lp.id
+            AND s.sharedWithUser.id = :userId
+            AND s.revokedAt IS NULL
+            AND (s.expiresAt IS NULL OR s.expiresAt > CURRENT_TIMESTAMP)
+        WHERE (d.id IN :departmentIds OR lp.owner.id = :userId OR s.id IS NOT NULL)
+        ORDER BY lp.updatedAt DESC
+    """)
+    List<LessonPlan> findSemanticCandidatesForDeptHead(
+        @Param("userId") Long userId,
+        @Param("departmentIds") Collection<Long> departmentIds,
+        Pageable pageable
+    );
+
+    @Query("""
+        SELECT DISTINCT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        LEFT JOIN LessonPlanShare s ON s.plan.id = lp.id
+            AND s.sharedWithUser.id = :userId
+            AND s.revokedAt IS NULL
+            AND (s.expiresAt IS NULL OR s.expiresAt > CURRENT_TIMESTAMP)
+        WHERE (d.id IN :departmentIds OR lp.owner.id = :userId OR s.id IS NOT NULL)
+          AND lp.favorite = true
+        ORDER BY lp.updatedAt DESC
+    """)
+    List<LessonPlan> findSemanticFavoriteCandidatesForDeptHead(
+        @Param("userId") Long userId,
+        @Param("departmentIds") Collection<Long> departmentIds,
+        Pageable pageable
+    );
+
+    /**
+     * Danh sách giáo án mà giáo viên có quyền xem kèm bộ môn và tác giả (cho AI Semantic Search GV)
+     */
+    @Query("""
+        SELECT DISTINCT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        LEFT JOIN LessonPlanShare s ON s.plan.id = lp.id
+            AND s.sharedWithUser.id = :userId
+            AND s.revokedAt IS NULL
+            AND (s.expiresAt IS NULL OR s.expiresAt > CURRENT_TIMESTAMP)
+        WHERE (lp.owner.id = :userId OR s.id IS NOT NULL)
+        ORDER BY lp.updatedAt DESC
+    """)
+    List<LessonPlan> findSemanticCandidatesForTeacher(
+        @Param("userId") Long userId,
+        Pageable pageable
+    );
+
+    @Query("""
+        SELECT DISTINCT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        LEFT JOIN LessonPlanShare s ON s.plan.id = lp.id
+            AND s.sharedWithUser.id = :userId
+            AND s.revokedAt IS NULL
+            AND (s.expiresAt IS NULL OR s.expiresAt > CURRENT_TIMESTAMP)
+        WHERE (lp.owner.id = :userId OR s.id IS NOT NULL)
+          AND lp.favorite = true
+        ORDER BY lp.updatedAt DESC
+    """)
+    List<LessonPlan> findSemanticFavoriteCandidatesForTeacher(
+        @Param("userId") Long userId,
+        Pageable pageable
+    );
 }
