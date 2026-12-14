@@ -44,7 +44,7 @@
                             <polyline points="14 2 14 8 20 8" />
                         </svg>
                     </div>
-                    <div>
+                    <div class="kpi-body">
                         <div class="kpi-label">Nộp trong tháng này</div>
                         <div class="kpi-val"><span data-count id="kpiThisMonth" data-value="0">0</span></div>
                     </div>
@@ -57,7 +57,7 @@
                             <polyline points="12 6 12 12 14 14" />
                         </svg>
                     </div>
-                    <div>
+                    <div class="kpi-body">
                         <div class="kpi-label">Số tháng theo dõi</div>
                         <div class="kpi-val"><span data-count id="kpiMonths"
                                 data-value="12">12</span><small>tháng</small></div>
@@ -75,12 +75,12 @@
                             <polyline points="14 2 14 8 20 8" />
                         </svg>
                     </div>
-                    <div>
+                    <div class="kpi-body">
                         <div class="kpi-label">Nộp trong tháng này</div>
                         <div class="kpi-val"><span data-count id="kpiThisMonth" data-value="0">0</span></div>
                     </div>
                 </div>
-                <div class="kpi reveal" style="--i:3">
+                <div class="kpi reveal" style="--i:3" th:title="${storageTooltip != null ? storageTooltip : ''}">
                     <div class="kpi-ico ink">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -89,10 +89,12 @@
                             <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
                         </svg>
                     </div>
-                    <div>
+                    <div class="kpi-body">
                         <div class="kpi-label">Dung lượng đang sử dụng</div>
-                        <div class="kpi-val"><span data-count th:attr="data-value=${storageMb}"
-                                th:text="${storageMb}">0</span><small>MB</small></div>
+                        <div class="kpi-val kpi-val-storage"><span data-count
+                                th:attr="data-value=${storageValue != null ? storageValue : storageMb}"
+                                th:text="${storageDisplayValue != null ? storageDisplayValue : storageMb}">0</span><small
+                                class="kpi-unit" th:text="${storageUnit != null ? storageUnit : 'MB'}">MB</small></div>
                     </div>
                 </div>
                 <div class="kpi reveal" style="--i:4">
@@ -103,7 +105,7 @@
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                         </svg>
                     </div>
-                    <div>
+                    <div class="kpi-body">
                         <div class="kpi-label">Phiên bản cũ đã dọn (Purged)</div>
                         <div class="kpi-val"><span data-count th:attr="data-value=${purgedVersionsCount}"
                                 th:text="${purgedVersionsCount}">0</span></div>
@@ -119,7 +121,7 @@
                             <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                         </svg>
                     </div>
-                    <div>
+                    <div class="kpi-body">
                         <div class="kpi-label">Môn học có giáo án</div>
                         <div class="kpi-val"><span data-count id="kpiDepts" data-value="0">0</span></div>
                     </div>
@@ -134,8 +136,8 @@
                             <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                         </svg>
                     </div>
-                    <div style="flex: 1;">
-                        <div class="kpi-label" style="display: flex; align-items: center; justify-content: space-between;">
+                    <div class="kpi-body">
+                        <div class="kpi-label" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                             <span>Đang trực tuyến</span>
                             <span class="live-dot" title="Thời gian thực"></span>
                         </div>

@@ -16,6 +16,7 @@ import com.school.lessonplan.lessonplan.LessonPlan;
 import com.school.lessonplan.lessonplan.LessonPlanRepository;
 import com.school.lessonplan.mail.EmailOutboxRepository;
 import com.school.lessonplan.mail.EmailService;
+import com.school.lessonplan.notification.Notification;
 import com.school.lessonplan.notification.NotificationRepository;
 import com.school.lessonplan.role.Role;
 import com.school.lessonplan.role.RoleRepository;
@@ -307,5 +308,53 @@ public class UserService {
         userRepository.save(user);
 
         auditService.log("USER_UPDATE_PROFILE", "USER", user.getId(), "Cập nhật hồ sơ cá nhân");
+    }
+
+    /**
+     * Ban Giám Hiệu đặt lại / cập nhật mật khẩu mới cho giáo viên hoặc người dùng.
+     * Tự động vô hiệu hoá các phiên đăng nhập cũ (incrementTokenVersion + xoá refresh tokens),
+     * xoá bộ đếm đăng nhập sai và ghi nhận nhật ký hệ thống (không lưu mật khẩu thô).
+     */
+    @Transactional
+    public User adminUpdatePassword(Long userId, String newPassword, CurrentUser actor) {
+        if (newPassword == null || newPassword.length() < 8 || newPassword.length() > 72
+                || !newPassword.matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
+            throw new FieldValidationException(
+                "newPassword",
+                "Pattern",
+                "Mật khẩu mới cần từ 8 đến 72 ký tự và có cả chữ cái lẫn chữ số."
+            );
+        }
+
+        User user = getById(userId);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setFailedLoginCount(0);
+        user.setLockedUntil(null);
+        user.incrementTokenVersion();
+        user.setUpdatedAt(Instant.now());
+        user = userRepository.save(user);
+
+        // Thu hồi toàn bộ refresh token cũ để buộc đăng nhập lại bằng mật khẩu mới
+        refreshTokenRepository.deleteByUserId(userId);
+
+        // Gửi thông báo nội bộ cho người dùng (không gửi kèm mật khẩu thô)
+        if (actor == null || !userId.equals(actor.getId())) {
+            Notification notif = new Notification();
+            notif.setUser(user);
+            notif.setType("PASSWORD_UPDATED_BY_ADMIN");
+            notif.setTitle("Ban Giám Hiệu đã cập nhật mật khẩu tài khoản của bạn. Vui lòng sử dụng mật khẩu mới cho lần đăng nhập tiếp theo.");
+            notif.setLink("/profile");
+            notificationRepository.save(notif);
+        }
+
+        String actorInfo = actor != null ? actor.getUsername() : "ADMIN";
+        auditService.log(
+            "ADMIN_UPDATE_PASSWORD",
+            "USER",
+            user.getId(),
+            "Cập nhật mật khẩu cho tài khoản: " + user.getEmail() + " (thực hiện bởi: " + actorInfo + ")"
+        );
+        log.info("Admin {} updated password for user {}", actorInfo, user.getEmail());
+        return user;
     }
 }

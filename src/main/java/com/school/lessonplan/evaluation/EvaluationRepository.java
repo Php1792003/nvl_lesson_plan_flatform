@@ -6,7 +6,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {
 
@@ -50,4 +52,34 @@ public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {
     boolean existsByVersionId(@Param("versionId") Long versionId);
 
     long countByPlanId(Long planId);
+
+    @Query("""
+        SELECT e FROM Evaluation e
+        LEFT JOIN FETCH e.reviewer r
+        LEFT JOIN FETCH e.plan p
+        LEFT JOIN FETCH p.department d
+        LEFT JOIN FETCH p.owner o
+        LEFT JOIN FETCH e.version v
+        WHERE r.id IN :reviewerIds
+          AND (:since IS NULL OR e.createdAt >= :since)
+        ORDER BY e.createdAt DESC
+    """)
+    List<Evaluation> findByReviewerIdsSince(
+        @Param("reviewerIds") Collection<Long> reviewerIds,
+        @Param("since") Instant since
+    );
+
+    @Query("""
+        SELECT e.reviewer.id, MAX(e.createdAt), COUNT(e)
+        FROM Evaluation e
+        WHERE e.reviewer.id IN :reviewerIds
+        GROUP BY e.reviewer.id
+    """)
+    List<Object[]> findAllTimeStatsByReviewerIds(@Param("reviewerIds") Collection<Long> reviewerIds);
+
+    @Query("""
+        SELECT DISTINCT e.plan.id FROM Evaluation e
+        WHERE (:since IS NULL OR e.plan.createdAt >= :since)
+    """)
+    Set<Long> findEvaluatedPlanIdsByPlanCreatedSince(@Param("since") Instant since);
 }

@@ -6,6 +6,7 @@ import com.school.lessonplan.common.exception.FieldValidationException;
 import com.school.lessonplan.department.DepartmentRepository;
 import com.school.lessonplan.role.RoleRepository;
 import com.school.lessonplan.security.CurrentUser;
+import com.school.lessonplan.user.dto.AdminResetPasswordForm;
 import com.school.lessonplan.user.dto.AdminUserCreateForm;
 import com.school.lessonplan.user.dto.AdminUserUpdateForm;
 import com.school.lessonplan.user.dto.DeleteUserForm;
@@ -154,6 +155,9 @@ public class AdminUserController {
         if (!model.containsAttribute("deleteUserForm")) {
             model.addAttribute("deleteUserForm", new DeleteUserForm());
         }
+        if (!model.containsAttribute("adminResetPasswordForm")) {
+            model.addAttribute("adminResetPasswordForm", new AdminResetPasswordForm());
+        }
     }
 
     @PostMapping("/{id}")
@@ -184,6 +188,37 @@ public class AdminUserController {
         }
 
         loadUserDetailLookups(id, model);
+        return "admin/users/admin-user-detail-view";
+    }
+
+    @PostMapping("/{id}/password")
+    @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('USER_UPDATE')")
+    public String updateUserPassword(
+            @PathVariable("id") Long id,
+            @Valid @ModelAttribute("adminResetPasswordForm") AdminResetPasswordForm passwordForm,
+            BindingResult bindingResult,
+            @AuthenticationPrincipal CurrentUser currentUser,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        if (!bindingResult.hasErrors()) {
+            try {
+                User updated = userService.adminUpdatePassword(id, passwordForm.getNewPassword(), currentUser);
+                redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Đã cập nhật mật khẩu mới cho tài khoản " + updated.getFullName() + " và đăng xuất các phiên đăng nhập cũ!"
+                );
+                return "redirect:/admin/users/" + id;
+            } catch (FieldValidationException e) {
+                bindingResult.rejectValue(e.getField(), e.getCode(), e.getMessage());
+            } catch (BusinessException e) {
+                bindingResult.reject(null, e.getMessage());
+            }
+        }
+
+        passwordForm.setNewPassword(null);
+        passwordForm.setConfirmPassword(null);
+        loadUserDetailLookups(id, model);
+        model.addAttribute("focusPasswordCard", true);
         return "admin/users/admin-user-detail-view";
     }
 
