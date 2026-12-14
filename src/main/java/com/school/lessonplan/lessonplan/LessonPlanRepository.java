@@ -328,6 +328,18 @@ public interface LessonPlanRepository extends JpaRepository<LessonPlan, Long> {
     );
 
     /**
+     * Truy vấn toàn bộ giáo án từ mốc thời điểm :since (hoặc toàn bộ nếu :since == null) kèm bộ môn & tác giả
+     */
+    @Query("""
+        SELECT lp FROM LessonPlan lp
+        LEFT JOIN FETCH lp.department d
+        LEFT JOIN FETCH lp.owner o
+        WHERE (:since IS NULL OR lp.createdAt >= :since)
+        ORDER BY lp.createdAt DESC
+    """)
+    List<LessonPlan> findAllWithDetailsSince(@Param("since") Instant since);
+
+    /**
      * Truy vấn giáo án kèm thông tin bộ môn và tác giả theo năm học & học kỳ (cho Báo cáo chuyên môn AI)
      */
     @Query("""

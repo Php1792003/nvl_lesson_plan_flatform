@@ -71,4 +71,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
         WHERE u.status = :status
     """)
     List<User> findByStatusWithDepartmentAndRoles(@Param("status") UserStatus status);
+
+    @Query("""
+        SELECT DISTINCT u FROM User u
+        LEFT JOIN FETCH u.roles r
+        LEFT JOIN FETCH r.permissions
+        LEFT JOIN FETCH u.department
+        LEFT JOIN FETCH u.campus
+        ORDER BY u.lastName ASC, u.givenName ASC
+    """)
+    List<User> findAllWithRolesPermissionsAndOrg();
 }

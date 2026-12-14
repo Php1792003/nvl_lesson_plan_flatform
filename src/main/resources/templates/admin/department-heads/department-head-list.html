@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{layout/layout-base :: layout('Tổ trưởng chuyên môn — Giám sát duyệt giáo án', ~{::contentBlock})}">
+
+<body>
+    <div th:fragment="contentBlock">
+        <div class="dh-page">
+
+            <!-- Page Header -->
+            <header class="dh-header">
+                <div class="dh-header-left">
+                    <div class="dh-eyebrow">
+                        <span class="dh-eyebrow-dot"></span>
+                        <span>Giám sát chuyên môn • Ban Giám Hiệu</span>
+                    </div>
+                    <h2 class="dh-title">Danh sách Tổ trưởng chuyên môn</h2>
+                    <p class="dh-subtitle">
+                        Theo dõi phân công 5 tổ chuyên môn và mức độ tích cực nhận xét giáo án trong kỳ:
+                        <strong th:text="${overview.periodLabel}">30 ngày gần nhất</strong>
+                    </p>
+                </div>
+
+                <div class="dh-header-right">
+                    <div class="dh-period-pills" role="group" aria-label="Chọn khoảng thời gian thống kê">
+                        <a th:href="@{/admin/department-heads(period='7d',group=${selectedGroup},level=${selectedLevel},search=${search},sort=${sort})}"
+                            class="dh-pill" th:classappend="${period == '7d'} ? 'active' : ''">7 ngày</a>
+                        <a th:href="@{/admin/department-heads(period='30d',group=${selectedGroup},level=${selectedLevel},search=${search},sort=${sort})}"
+                            class="dh-pill" th:classappend="${period == '30d'} ? 'active' : ''">30 ngày</a>
+                        <a th:href="@{/admin/department-heads(period='90d',group=${selectedGroup},level=${selectedLevel},search=${search},sort=${sort})}"
+                            class="dh-pill" th:classappend="${period == '90d'} ? 'active' : ''">90 ngày</a>
+                        <a th:href="@{/admin/department-heads(period='all',group=${selectedGroup},level=${selectedLevel},search=${search},sort=${sort})}"
+                            class="dh-pill" th:classappend="${period == 'all'} ? 'active' : ''">Toàn bộ</a>
+                    </div>
+                    <a th:href="@{/admin/users}" class="btn btn-primary dh-assign-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="8.5" cy="7" r="4"></circle>
+                            <line x1="20" y1="8" x2="20" y2="14"></line>
+                            <line x1="23" y1="11" x2="17" y2="11"></line>
+                        </svg>
+                        <span>Phân công TTCM</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Executive KPI Row (4 balanced cards) -->
+            <section class="dh-kpis" aria-label="Thống kê tổng quan Tổ trưởng chuyên môn">
+                <div class="dh-kpi-card accent-blue">
+                    <div class="dh-kpi-ico blue">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div class="dh-kpi-body">
+                        <div class="dh-kpi-label">Tổng số Tổ trưởng CM</div>
+                        <div class="dh-kpi-val" th:text="${overview.totalHeads}">0</div>
+                        <div class="dh-kpi-sub">Phủ <strong th:text="${overview.coveredCoreGroupsCount} + '/' + ${overview.totalCoreGroups}">0/5</strong> tổ chuyên môn</div>
+                    </div>
+                </div>
+
+                <div class="dh-kpi-card accent-emerald">
+                    <div class="dh-kpi-ico emerald">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                    <div class="dh-kpi-body">
+                        <div class="dh-kpi-label">Hoạt động tích cực</div>
+                        <div class="dh-kpi-val text-emerald" th:text="${overview.activeOrVeryActiveCount}">0</div>
+                        <div class="dh-kpi-sub">Rất tích cực &amp; Tích cực</div>
+                    </div>
+                </div>
+
+                <div class="dh-kpi-card accent-amber">
+                    <div class="dh-kpi-ico amber">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                    <div class="dh-kpi-body">
+                        <div class="dh-kpi-label">Cần nhắc nhở / Chưa duyệt</div>
+                        <div class="dh-kpi-val text-amber" th:text="${overview.needsAttentionCount}">0</div>
+                        <div class="dh-kpi-sub">TTCM cần BGH đôn đốc</div>
+                    </div>
+                </div>
+
+                <div class="dh-kpi-card accent-indigo">
+                    <div class="dh-kpi-ico indigo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="dh-kpi-body">
+                        <div class="dh-kpi-label">Lượt nhận xét trong kỳ</div>
+                        <div class="dh-kpi-val text-indigo" th:text="${overview.totalEvaluationsByHeads}">0</div>
+                        <div class="dh-kpi-sub">Phủ duyệt TB: <strong th:text="${overview.avgCoveragePercent} + '%'">0%</strong></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alert if any core group has no assigned Department Head -->
+            <div th:if="${!overview.unassignedGroupNames.isEmpty()}" class="dh-warning-banner" role="alert">
+                <div class="dh-warning-ico">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+                <div class="dh-warning-text">
+                    <strong>Chưa phân công đủ 5 tổ:</strong> Hiện có <strong th:text="${overview.unassignedGroupNames.size()}">1</strong> tổ chưa có Tổ trưởng chuyên môn:
+                    <strong th:text="${#strings.listJoin(overview.unassignedGroupNames, ', ')}">Tổ Toán - Tin</strong>.
+                    <a th:href="@{/admin/users}" class="dh-warning-link">Phân quyền ngay →</a>
+                </div>
+            </div>
+
+            <!-- 5 Core Subject Groups Quick Filter Strip -->
+            <section class="dh-section-block" aria-label="Tổng quan 5 Tổ chuyên môn">
+                <div class="dh-section-bar">
+                    <span class="dh-section-label">5 Tổ chuyên môn (bấm vào từng tổ để lọc nhanh)</span>
+                    <a th:if="${!selectedGroup.isEmpty()}"
+                        th:href="@{/admin/department-heads(period=${period},level=${selectedLevel},search=${search},sort=${sort})}"
+                        class="dh-clear-chip">Xem tất cả 5 tổ ✕</a>
+                </div>
+                <div class="dh-groups-grid">
+                    <a th:each="g : ${overview.groupSummaries}"
+                        th:href="@{/admin/department-heads(period=${period},group=${selectedGroup == g.groupCode ? '' : g.groupCode},level=${selectedLevel},search=${search},sort=${sort})}"
+                        class="dh-group-card"
+                        th:classappend="${(selectedGroup == g.groupCode ? 'is-selected' : '') + (!g.hasAssignedHead ? ' is-unassigned' : '')}">
+                        <div class="dh-group-top">
+                            <span class="dh-group-name" th:text="${g.groupName}">Tổ Toán - Tin</span>
+                            <span class="dh-group-dot" th:classappend="${g.hasAssignedHead} ? 'ok' : 'miss'"
+                                th:title="${g.hasAssignedHead ? 'Đã phân công Tổ trưởng' : 'Chưa phân công Tổ trưởng'}"></span>
+                        </div>
+                        <div class="dh-group-heads" th:if="${g.hasAssignedHead}" th:text="${#strings.listJoin(g.headNames, ', ')}"
+                            th:title="${#strings.listJoin(g.headNames, ', ')}">Cô Hằng</div>
+                        <div class="dh-group-heads miss" th:if="${!g.hasAssignedHead}">Chưa phân công TTCM</div>
+                        <div class="dh-group-stats">
+                            <span><strong th:text="${g.totalPlansInPeriod}">0</strong> giáo án</span>
+                            <span th:if="${g.unreviewedPlansInPeriod > 0}" class="dh-pending-tag"
+                                th:text="${g.unreviewedPlansInPeriod} + ' chưa duyệt'">0 chưa duyệt</span>
+                            <span th:if="${g.unreviewedPlansInPeriod == 0 && g.totalPlansInPeriod > 0}" class="dh-done-tag">Đủ 100% ✓</span>
+                            <span th:if="${g.totalPlansInPeriod == 0}" class="dh-zero-tag">0 tồn đọng</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Unified Filter & Search Toolbar (CSS Grid - balanced across all widths) -->
+            <form method="get" th:action="@{/admin/department-heads}" class="dh-filter-bar">
+                <input type="hidden" name="period" th:value="${period}">
+
+                <div class="dh-filter-search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" name="search" th:value="${search}" class="form-control"
+                        placeholder="Tìm tên Tổ trưởng, email, bộ môn...">
+                </div>
+
+                <select name="group" class="form-select" onchange="this.form.submit()" aria-label="Lọc theo Tổ chuyên môn">
+                    <option value="">Tất cả 5 Tổ chuyên môn</option>
+                    <option th:each="cg : ${coreGroups}" th:value="${cg.name()}" th:text="${cg.displayName}"
+                        th:selected="${selectedGroup == cg.name()}"></option>
+                </select>
+
+                <select name="level" class="form-select" onchange="this.form.submit()" aria-label="Lọc theo mức độ tích cực">
+                    <option value="">Tất cả mức độ tích cực</option>
+                    <option th:each="lv : ${activityLevels}" th:value="${lv.name()}" th:text="${lv.label}"
+                        th:selected="${selectedLevel == lv.name()}"></option>
+                </select>
+
+                <select name="sort" class="form-select" onchange="this.form.submit()" aria-label="Sắp xếp danh sách">
+                    <option value="group" th:selected="${sort == 'group'}">Sắp xếp: Theo 5 Tổ CM</option>
+                    <option value="attention" th:selected="${sort == 'attention'}">Cần nhắc nhở trước</option>
+                    <option value="active" th:selected="${sort == 'active'}">Tích cực nhất trước</option>
+                    <option value="reviews_desc" th:selected="${sort == 'reviews_desc'}">Nhiều lượt review nhất</option>
+                </select>
+
+                <div class="dh-filter-actions">
+                    <button type="submit" class="btn btn-primary dh-btn-filter">Lọc</button>
+                    <a th:if="${!selectedGroup.isEmpty() || !selectedLevel.isEmpty() || !search.isEmpty() || sort != 'group'}"
+                        th:href="@{/admin/department-heads(period=${period})}" class="btn btn-secondary dh-btn-reset"
+                        title="Xoá bộ lọc">Đặt lại</a>
+                </div>
+            </form>
+
+            <!-- Main Data Table Card (6 balanced columns, zero overflow on desktop) -->
+            <div class="dh-table-card">
+                <div class="dh-table-head">
+                    <div>
+                        <h3>Đánh giá hoạt động duyệt giáo án theo Tổ trưởng chuyên môn</h3>
+                        <span>Đang hiển thị <strong th:text="${overview.heads.size()}">0</strong> Tổ trưởng • Kỳ thống kê: <strong th:text="${overview.periodLabel}">30 ngày</strong></span>
+                    </div>
+                </div>
+
+                <div th:if="${overview.heads.isEmpty()}" class="dh-empty">
+                    <div class="dh-empty-ico">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <line x1="23" y1="11" x2="17" y2="11"></line>
+                        </svg>
+                    </div>
+                    <h4>Không tìm thấy Tổ trưởng chuyên môn phù hợp</h4>
+                    <p>Hãy thử đặt lại bộ lọc hoặc vào mục <strong>Quản lý giáo viên</strong> để gán vai trò <em>Tổ trưởng chuyên môn</em> cho các thầy cô phụ trách tổ.</p>
+                </div>
+
+                <div th:if="${!overview.heads.isEmpty()}" class="table-responsive">
+                    <table class="dh-table">
+                        <colgroup>
+                            <col style="width: 24%;">
+                            <col style="width: 19%;">
+                            <col style="width: 20%;">
+                            <col style="width: 15%;">
+                            <col style="width: 11%;">
+                            <col style="width: 11%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Tổ trưởng chuyên môn</th>
+                                <th>Tổ CM &amp; Phạm vi</th>
+                                <th>Tiến độ duyệt trong kỳ</th>
+                                <th>Hoạt động &amp; Gần nhất</th>
+                                <th style="text-align: center;">Đánh giá</th>
+                                <th style="text-align: right;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="h : ${overview.heads}">
+                                <td>
+                                    <div class="dh-person">
+                                        <div class="dh-avatar"
+                                            th:text="${!#strings.isEmpty(h.fullName) ? #strings.substring(h.fullName, 0, 1).toUpperCase() : 'T'}">T</div>
+                                        <div class="dh-person-info">
+                                            <div class="dh-person-name">
+                                                <a th:href="@{/admin/department-heads/{id}(id=${h.userId},period=${period})}"
+                                                    th:text="${h.fullName}">Nguyễn Thị Hằng</a>
+                                                <span th:if="${h.status.name() == 'LOCKED'}" class="dh-mini-lock">Khoá</span>
+                                            </div>
+                                            <div class="dh-person-email" th:text="${h.email}" th:title="${h.email}">hang@school.edu.vn</div>
+                                            <div class="dh-person-campus" th:text="${h.campusName}">Điểm trường chính</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="dh-group-pill" th:text="${h.subjectGroupName}">Tổ Toán - Tin</div>
+                                    <div class="dh-dept-meta">
+                                        <strong th:text="${h.departmentName}">Toán học</strong>
+                                        <span> • </span>
+                                        <span th:text="${h.teacherCountInGroup} + ' GV'">10 GV</span>
+                                    </div>
+                                    <div class="dh-dept-scope" th:if="${!h.managedDepartmentNames.isEmpty()}"
+                                        th:text="${#strings.listJoin(h.managedDepartmentNames, ', ')}"
+                                        th:title="'Phạm vi tổ: ' + ${#strings.listJoin(h.managedDepartmentNames, ', ')}">
+                                        Toán học, Tin học
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="dh-prog-top">
+                                        <span><strong th:text="${h.reviewedPlansByHead}">0</strong>/<span th:text="${h.totalPlansInGroup}">0</span> giáo án</span>
+                                        <strong class="dh-prog-pct" th:text="${h.reviewCoveragePercent} + '%'">0%</strong>
+                                    </div>
+                                    <div class="dh-prog-bar">
+                                        <div class="dh-prog-fill"
+                                            th:classappend="${h.reviewCoveragePercent >= 70} ? 'high' : (${h.reviewCoveragePercent >= 40} ? 'mid' : 'low')"
+                                            th:style="'width:' + ${h.reviewCoveragePercent} + '%'"></div>
+                                    </div>
+                                    <div class="dh-prog-sub">
+                                        <span th:if="${h.unreviewedPlansInGroup > 0}" class="dh-unreviewed-warn">
+                                            Còn <strong th:text="${h.unreviewedPlansInGroup}">0</strong> bài chưa duyệt
+                                        </span>
+                                        <span th:if="${h.unreviewedPlansInGroup == 0 && h.totalPlansInGroup > 0}" class="dh-unreviewed-ok">
+                                            ✓ Không có bài tồn đọng
+                                        </span>
+                                        <span th:if="${h.totalPlansInGroup == 0}" class="dh-unreviewed-muted">
+                                            Chưa phát sinh bài mới
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="dh-stat-main"
+                                        th:title="'Toàn thời gian: ' + ${h.totalEvaluationsAllTime} + ' lượt • Độ dài TB: ' + ${h.avgReviewLength} + ' ký tự'">
+                                        <strong th:text="${h.totalEvaluationsInPeriod}">0</strong> lượt
+                                        <span class="dh-stat-sep">•</span>
+                                        <span th:text="${h.activeReviewDays} + ' ngày'">0 ngày</span>
+                                    </div>
+                                    <div class="dh-last-row">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                        </svg>
+                                        <span class="dh-last-rel"
+                                            th:classappend="${h.daysSinceLastReview == null || h.daysSinceLastReview > 14} ? 'stale' : ''"
+                                            th:text="${h.lastReviewedText}">Hôm nay</span>
+                                    </div>
+                                    <div class="dh-stat-all"
+                                        th:text="${h.lastReviewedAt != null ? #temporals.format(h.lastReviewedAt, 'dd/MM/yyyy HH:mm') : 'Tổng: ' + h.totalEvaluationsAllTime + ' lượt'}">
+                                        14/12/2026 08:30
+                                    </div>
+                                </td>
+
+                                <td style="text-align: center;">
+                                    <span class="dh-level-badge"
+                                        th:classappend="${h.activityLevel.cssClass}"
+                                        th:title="${h.activityLevel.description}">
+                                        <span class="dh-level-dot"></span>
+                                        <span th:text="${h.activityLevel.label}">Rất tích cực</span>
+                                    </span>
+                                </td>
+
+                                <td style="text-align: right;">
+                                    <div class="dh-row-actions">
+                                        <a th:href="@{/admin/department-heads/{id}(id=${h.userId},period=${period})}"
+                                            class="dh-btn-detail" title="Xem chi tiết lịch sử nhận xét và bài tồn đọng">Chi tiết</a>
+                                        <a th:href="@{/admin/users/{id}(id=${h.userId})}"
+                                            class="dh-btn-icon" title="Mở hồ sơ, phân quyền hoặc cập nhật mật khẩu"
+                                            aria-label="Hồ sơ và đổi mật khẩu">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Transparent Criteria Legend -->
+            <section class="dh-legend-card" aria-label="Tiêu chí xếp loại">
+                <div class="dh-legend-head">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>Tiêu chí xếp loại mức độ tích cực nhận xét của Tổ trưởng chuyên môn</span>
+                </div>
+                <div class="dh-legend-grid">
+                    <div class="dh-legend-item" th:each="lv : ${activityLevels}">
+                        <span class="dh-level-badge sm" th:classappend="${lv.cssClass}">
+                            <span class="dh-level-dot"></span>
+                            <span th:text="${lv.label}">Rất tích cực</span>
+                        </span>
+                        <span class="dh-legend-desc" th:text="${lv.description}">Mô tả tiêu chí</span>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <style>
+            .dh-page {
+                max-width: 1280px;
+                margin: 0 auto;
+                padding-bottom: 48px;
+                color: #0f172a;
+            }
+
+            /* Header */
+            .dh-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                gap: 16px;
+                flex-wrap: wrap;
+                margin-bottom: 20px;
+            }
+            .dh-header-left { min-width: 0; }
+            .dh-eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 11px;
+                border-radius: 999px;
+                background: #eef2ff;
+                border: 1px solid #e0e7ff;
+                color: #4338ca;
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                margin-bottom: 6px;
+            }
+            .dh-eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: #4f46e5; }
+            .dh-title { margin: 0; font-size: clamp(1.3rem, 1.8vw, 1.55rem); font-weight: 800; color: #0f172a; letter-spacing: -0.02em; line-height: 1.25; }
+            .dh-subtitle { margin: 4px 0 0; font-size: 13.5px; color: #64748b; }
+            .dh-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+            .dh-period-pills {
+                display: inline-flex;
+                background: #f1f5f9;
+                padding: 3px;
+                border-radius: 10px;
+                border: 1px solid #e2e8f0;
+                gap: 2px;
+            }
+            .dh-pill {
+                padding: 6px 12px;
+                border-radius: 7px;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: #475569;
+                text-decoration: none;
+                white-space: nowrap;
+                transition: all .15s ease;
+            }
+            .dh-pill:hover { color: #0f172a; background: rgba(255,255,255,.75); }
+            .dh-pill.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+            .dh-assign-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                height: 36px;
+                padding: 0 14px;
+                font-size: 13px;
+                font-weight: 600;
+                border-radius: 10px;
+                white-space: nowrap;
+            }
+
+            /* KPI Row */
+            .dh-kpis {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+                margin-bottom: 18px;
+            }
+            .dh-kpi-card {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-top: 3px solid #cbd5e1;
+                border-radius: 14px;
+                padding: 15px 16px;
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                box-shadow: 0 4px 12px -8px rgba(15,23,42,.12);
+                min-width: 0;
+                transition: transform .18s ease, box-shadow .18s ease;
+            }
+            .dh-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px rgba(15,23,42,.18); }
+            .dh-kpi-card.accent-blue { border-top-color: #2563eb; }
+            .dh-kpi-card.accent-emerald { border-top-color: #10b981; }
+            .dh-kpi-card.accent-amber { border-top-color: #f59e0b; }
+            .dh-kpi-card.accent-indigo { border-top-color: #4f46e5; }
+
+            .dh-kpi-ico { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; display: grid; place-items: center; }
+            .dh-kpi-ico.blue { background: #eff6ff; color: #2563eb; }
+            .dh-kpi-ico.emerald { background: #ecfdf5; color: #059669; }
+            .dh-kpi-ico.amber { background: #fffbeb; color: #d97706; }
+            .dh-kpi-ico.indigo { background: #eef2ff; color: #4f46e5; }
+            .dh-kpi-body { min-width: 0; flex: 1; }
+            .dh-kpi-label { font-size: 12.5px; color: #64748b; font-weight: 500; line-height: 1.3; }
+            .dh-kpi-val { font-size: clamp(1.35rem, 1.8vw, 1.65rem); font-weight: 800; color: #0f172a; line-height: 1.2; margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+            .dh-kpi-val.text-emerald { color: #059669; }
+            .dh-kpi-val.text-amber { color: #d97706; }
+            .dh-kpi-val.text-indigo { color: #4338ca; }
+            .dh-kpi-sub { font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+            /* Warning Banner */
+            .dh-warning-banner {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 11px 15px;
+                border-radius: 12px;
+                background: #fffbeb;
+                border: 1px solid #fde68a;
+                color: #92400e;
+                font-size: 13px;
+                line-height: 1.45;
+                margin-bottom: 18px;
+            }
+            .dh-warning-ico {
+                width: 32px;
+                height: 32px;
+                border-radius: 9px;
+                background: #fef3c7;
+                color: #b45309;
+                display: grid;
+                place-items: center;
+                flex-shrink: 0;
+            }
+            .dh-warning-text { flex: 1; min-width: 0; }
+            .dh-warning-link { margin-left: 6px; font-weight: 700; color: #b45309; text-decoration: underline; white-space: nowrap; }
+
+            /* 5 Groups Strip */
+            .dh-section-block { margin-bottom: 16px; }
+            .dh-section-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 8px;
+            }
+            .dh-section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; }
+            .dh-clear-chip {
+                font-size: 12px;
+                font-weight: 600;
+                color: #1d4ed8;
+                background: #eff6ff;
+                border: 1px solid #bfdbfe;
+                padding: 2px 10px;
+                border-radius: 999px;
+                text-decoration: none;
+            }
+            .dh-clear-chip:hover { background: #dbeafe; }
+
+            .dh-groups-grid {
+                display: grid;
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .dh-group-card {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                padding: 12px 13px;
+                border-radius: 12px;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                text-decoration: none;
+                color: inherit;
+                min-width: 0;
+                transition: all .18s ease;
+            }
+            .dh-group-card:hover { border-color: #93c5fd; transform: translateY(-2px); box-shadow: 0 8px 18px -12px rgba(37,99,235,.28); }
+            .dh-group-card.is-selected { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+            .dh-group-card.is-unassigned { border-style: dashed; border-color: #fcd34d; background: #fffdf5; }
+            .dh-group-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+            .dh-group-name { font-size: 12.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .dh-group-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+            .dh-group-dot.ok { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
+            .dh-group-dot.miss { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.15); }
+            .dh-group-heads { font-size: 12px; color: #334155; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .dh-group-heads.miss { color: #b45309; font-style: italic; font-weight: 500; }
+            .dh-group-stats {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 4px;
+                font-size: 11.5px;
+                color: #64748b;
+                margin-top: auto;
+                padding-top: 6px;
+                border-top: 1px solid #f1f5f9;
+            }
+            .dh-pending-tag { color: #b45309; background: #fef3c7; padding: 1px 6px; border-radius: 5px; font-weight: 600; white-space: nowrap; }
+            .dh-done-tag { color: #047857; font-weight: 600; white-space: nowrap; }
+            .dh-zero-tag { color: #94a3b8; white-space: nowrap; }
+
+            /* Filter Toolbar (Clean responsive CSS Grid) */
+            .dh-filter-bar {
+                display: grid;
+                grid-template-columns: minmax(210px, 1.55fr) repeat(3, minmax(150px, 1fr)) auto;
+                gap: 10px;
+                align-items: center;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 14px;
+                padding: 12px 14px;
+                margin-bottom: 16px;
+                box-shadow: 0 2px 8px -4px rgba(15,23,42,.06);
+            }
+            .dh-filter-search { position: relative; min-width: 0; }
+            .dh-filter-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; z-index: 2; }
+            .dh-filter-search .form-control { padding-left: 38px !important; height: 42px; min-height: 42px; width: 100%; }
+            .dh-filter-bar .form-select { width: 100%; height: 42px; min-height: 42px; font-size: 13px; }
+            .dh-filter-actions { display: flex; align-items: center; gap: 8px; }
+            .dh-btn-filter { height: 42px; padding: 0 18px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+            .dh-btn-reset { height: 42px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+
+            /* Main Data Table Card */
+            .dh-table-card {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 16px;
+                overflow: hidden;
+                box-shadow: 0 6px 20px -12px rgba(15,23,42,.12);
+                margin-bottom: 16px;
+            }
+            .dh-table-head {
+                padding: 15px 20px;
+                border-bottom: 1px solid #f1f5f9;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+            }
+            .dh-table-head h3 { margin: 0; font-size: 15.5px; font-weight: 700; color: #0f172a; }
+            .dh-table-head span { display: block; margin-top: 2px; font-size: 12.5px; color: #64748b; }
+
+            .dh-empty { padding: 48px 24px; text-align: center; color: #64748b; }
+            .dh-empty-ico {
+                width: 56px; height: 56px; border-radius: 16px;
+                background: #f1f5f9; color: #64748b;
+                display: inline-grid; place-items: center; margin-bottom: 12px;
+            }
+            .dh-empty h4 { margin: 0 0 6px; color: #0f172a; font-size: 16px; font-weight: 700; }
+            .dh-empty p { margin: 0 auto; font-size: 13.5px; max-width: 460px; line-height: 1.5; }
+
+            .dh-table { width: 100%; border-collapse: collapse; min-width: 820px; }
+            .dh-table th {
+                text-align: left;
+                padding: 11px 14px;
+                font-size: 11.5px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                color: #64748b;
+                background: #f8fafc;
+                border-bottom: 1px solid #e2e8f0;
+                white-space: nowrap;
+            }
+            .dh-table td {
+                padding: 13px 14px;
+                border-bottom: 1px solid #f1f5f9;
+                vertical-align: middle;
+                font-size: 13px;
+            }
+            .dh-table tbody tr:last-child td { border-bottom: none; }
+            .dh-table tbody tr:hover { background: #f8fafc; }
+
+            .dh-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+            .dh-avatar {
+                width: 36px; height: 36px; border-radius: 10px;
+                background: linear-gradient(135deg, #2563eb, #4f46e5);
+                color: #fff; font-weight: 700; font-size: 14px;
+                display: grid; place-items: center; flex-shrink: 0;
+            }
+            .dh-person-info { min-width: 0; flex: 1; }
+            .dh-person-name { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #0f172a; }
+            .dh-person-name a { color: #0f172a; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .dh-person-name a:hover { color: #2563eb; text-decoration: underline; }
+            .dh-mini-lock { font-size: 10px; padding: 1px 6px; border-radius: 5px; background: #fee2e2; color: #dc2626; font-weight: 700; flex-shrink: 0; }
+            .dh-person-email { font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .dh-person-campus { font-size: 11.5px; color: #94a3b8; }
+
+            .dh-group-pill {
+                display: inline-flex;
+                padding: 2px 8px;
+                border-radius: 6px;
+                background: #eef2ff;
+                color: #3730a3;
+                font-size: 11.5px;
+                font-weight: 700;
+                margin-bottom: 4px;
+            }
+            .dh-dept-meta { font-size: 12px; color: #334155; }
+            .dh-dept-scope { font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; margin-top: 2px; }
+
+            .dh-prog-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; margin-bottom: 5px; color: #334155; }
+            .dh-prog-pct { color: #0f172a; font-variant-numeric: tabular-nums; }
+            .dh-prog-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+            .dh-prog-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+            .dh-prog-fill.high { background: linear-gradient(90deg, #10b981, #059669); }
+            .dh-prog-fill.mid { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+            .dh-prog-fill.low { background: linear-gradient(90deg, #f59e0b, #dc2626); }
+            .dh-prog-sub { font-size: 11.5px; margin-top: 5px; }
+            .dh-unreviewed-warn { color: #b45309; }
+            .dh-unreviewed-ok { color: #059669; font-weight: 600; }
+            .dh-unreviewed-muted { color: #94a3b8; }
+
+            .dh-stat-main { font-size: 13px; color: #0f172a; white-space: nowrap; }
+            .dh-stat-sep { color: #cbd5e1; margin: 0 3px; }
+            .dh-last-row { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; color: #64748b; }
+            .dh-last-rel { font-weight: 600; color: #334155; font-size: 12px; white-space: nowrap; }
+            .dh-last-rel.stale { color: #b45309; }
+            .dh-stat-all { font-size: 11px; color: #94a3b8; margin-top: 2px; white-space: nowrap; }
+
+            .dh-level-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 11.5px;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+            .dh-level-badge.sm { padding: 3px 8px; font-size: 11px; }
+            .dh-level-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+            .dh-level-badge.very-active { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+            .dh-level-badge.active { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+            .dh-level-badge.needs-reminder { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+            .dh-level-badge.inactive { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+            .dh-level-badge.no-plans { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+            .dh-row-actions { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+            .dh-btn-detail {
+                padding: 6px 11px;
+                border-radius: 8px;
+                background: #eff6ff;
+                color: #1d4ed8;
+                border: 1px solid #bfdbfe;
+                font-size: 12px;
+                font-weight: 600;
+                text-decoration: none;
+                white-space: nowrap;
+                transition: all .15s ease;
+            }
+            .dh-btn-detail:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+            .dh-btn-icon {
+                width: 31px;
+                height: 31px;
+                border-radius: 8px;
+                background: #f8fafc;
+                color: #475569;
+                border: 1px solid #e2e8f0;
+                display: inline-grid;
+                place-items: center;
+                text-decoration: none;
+                transition: all .15s ease;
+            }
+            .dh-btn-icon:hover { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+
+            /* Criteria Legend */
+            .dh-legend-card {
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 14px;
+                padding: 14px 18px;
+            }
+            .dh-legend-head {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                font-size: 12.5px;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 10px;
+            }
+            .dh-legend-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 8px 16px;
+            }
+            .dh-legend-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                font-size: 12px;
+                color: #475569;
+                line-height: 1.45;
+            }
+            .dh-legend-desc { flex: 1; }
+
+            /* Responsive Breakpoints */
+            @media (max-width: 1320px) {
+                .dh-groups-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            }
+            @media (max-width: 1120px) {
+                .dh-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .dh-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .dh-filter-search { grid-column: 1 / -1; }
+                .dh-filter-actions { justify-content: flex-end; }
+            }
+            @media (max-width: 680px) {
+                .dh-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+                .dh-kpi-card { padding: 12px 13px; gap: 10px; }
+                .dh-kpi-ico { width: 34px; height: 34px; flex-basis: 34px; }
+                .dh-groups-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .dh-filter-bar { grid-template-columns: 1fr; }
+                .dh-filter-actions { justify-content: stretch; }
+                .dh-btn-filter, .dh-btn-reset { flex: 1; justify-content: center; }
+            }
+            @media (max-width: 400px) {
+                .dh-kpis, .dh-groups-grid { grid-template-columns: 1fr; }
+            }
+        </style>
+    </div>
+</body>
+
+</html>

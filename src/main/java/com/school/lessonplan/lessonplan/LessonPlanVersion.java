@@ -105,12 +105,21 @@ public class LessonPlanVersion {
     }
 
     public String getFormattedSize() {
-        if (sizeBytes < 1024) {
+        final long KB = 1024L;
+        final long MB = 1024L * KB;
+        final long GB = 1024L * MB;
+        final long TB = 1024L * GB;
+
+        if (sizeBytes < KB) {
             return sizeBytes + " B";
-        } else if (sizeBytes < 1024 * 1024) {
-            return String.format(java.util.Locale.US, "%.1f KB", sizeBytes / 1024.0);
+        } else if (sizeBytes < MB) {
+            return String.format(java.util.Locale.US, "%.1f KB", sizeBytes / (double) KB);
+        } else if (sizeBytes < GB) {
+            return String.format(java.util.Locale.US, "%.1f MB", sizeBytes / (double) MB);
+        } else if (sizeBytes < TB) {
+            return String.format(java.util.Locale.US, "%.2f GB", sizeBytes / (double) GB);
         } else {
-            return String.format(java.util.Locale.US, "%.1f MB", sizeBytes / (1024.0 * 1024.0));
+            return String.format(java.util.Locale.US, "%.2f TB", sizeBytes / (double) TB);
         }
     }
 }
